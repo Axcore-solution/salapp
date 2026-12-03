@@ -5,7 +5,6 @@
   <div><h1>{{ __('Clients') }}</h1><p>{{ __('One file per phone number, with every visit and what they spend.') }}</p></div>
   <div class="page-actions">
     <x-export-menu dataset="clients" :params="['q' => $q]" />
-    <a href="{{ route('appointments.create') }}" class="btn btn-primary hide-phone"><x-icon name="plus" :size="17" /> {{ __('New booking') }}</a>
   </div>
 </div>
 <section class="card" data-animate style="--i:1">

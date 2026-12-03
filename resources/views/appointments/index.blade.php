@@ -10,7 +10,6 @@
   <div><h1>{{ __('Appointments') }}</h1><p>{{ __('Every booking, with its payment status.') }}</p></div>
   <div class="page-actions">
     @if ($front)<x-export-menu dataset="appointments" :params="['period' => 'this_month']" />@endif
-    <a href="{{ route('appointments.create') }}" class="btn btn-primary hide-phone"><x-icon name="plus" :size="17" /> {{ __('New booking') }}</a>
   </div>
 </div>
 

@@ -91,7 +91,7 @@
   </section>
   <section class="card" data-animate style="--i:6">
     <div class="card-head"><div><h3>{{ __('Bookings per day') }}</h3><p>{{ __('The last 6 days and the next 7') }}</p></div></div>
-    <div class="card-body"><x-bar-chart :money="false" :height="230" :labels="$perDay['labels']" :series="[['name' => __('Bookings'), 'color' => '#7a1f56', 'values' => $perDay['values']]]" /></div>
+    <div class="card-body"><x-bar-chart :money="false" :width="420" :height="250" :labels="$perDay['labels']" :series="[['name' => __('Bookings'), 'color' => '#7a1f56', 'values' => $perDay['values']]]" /></div>
   </section>
 </div>
 

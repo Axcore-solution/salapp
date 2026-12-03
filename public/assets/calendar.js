@@ -185,7 +185,7 @@
     var n = byStaff ? staffList.length : dates.length;
     stage.innerHTML = '<div class="cal-scroll"><div class="cal-grid cal-grid-' + (byStaff ? 'staff' : (state.view === 'week' ? 'week' : 'day')) + '" style="--n:' + n + ';--hh:' + HH + 'px"><div class="cal-head">' + head + '</div><div class="cal-body"><div class="cal-gutter">' + gutter + '</div>' + body + '</div></div></div>';
     var sc = $('.cal-scroll', stage); sc.dataset.hh = HH; var first = $('.cal-ev', stage);
-    if (!stage.dataset.scrolled || stage.dataset.scrolled !== state.view + state.date) { stage.dataset.scrolled = state.view + state.date; var target = first ? parseFloat(first.style.top) - 40 : (9 * 60 - lo) / 60 * HH - 20; sc.scrollTop = Math.max(0, target); }
+    if (!stage.dataset.scrolled || stage.dataset.scrolled !== state.view + state.date) { stage.dataset.scrolled = state.view + state.date; var target = first ? Math.floor(parseFloat(first.style.top) / HH) * HH - 14 : (9 * 60 - lo) / 60 * HH - 14; sc.scrollTop = Math.max(0, target); }
     tickNow();
   }
 
@@ -205,6 +205,11 @@
     var cells = '';
     for (var k = 0; k < 42; k++) {
       var d = addDays(r[0], k); var list = evs.filter(function (e) { return e.date === d; }).sort(function (a, b) { return a.start < b.start ? -1 : 1; });
+      if (isMobile()) {
+        var dots = list.slice(0, 4).map(function (e) { return '<i class="cal-dot' + ((e.status === 'cancelled' || e.status === 'no_show') ? ' is-dim' : '') + '" style="--c:' + esc(colorOf(e)) + '"></i>'; }).join('');
+        cells += '<div class="cal-cell' + (d.slice(0, 7) !== month ? ' is-out' : '') + (d === CFG.today ? ' is-today' : '') + '" data-date="' + d + '"><button type="button" class="cal-dn cal-dn-m" data-goto="' + d + '" aria-label="' + esc(fmt(d, { weekday: 'long', month: 'long', day: 'numeric' }) + (list.length ? ', ' + list.length : '')) + '"><span>' + esc(fmt(d, { day: 'numeric' })) + '</span>' + (list.length ? '<span class="cal-dots">' + dots + (list.length > 4 ? '<em>+' + (list.length - 4) + '</em>' : '') + '</span>' : '') + '</button></div>';
+        continue;
+      }
       var chips = list.slice(0, 3).map(function (e) { return '<div class="cal-chip' + ((e.status === 'cancelled' || e.status === 'no_show') ? ' is-dim' : '') + '" role="button" tabindex="0" data-id="' + e.id + '" style="--c:' + esc(colorOf(e)) + '"><i></i><b>' + esc(e.startLabel) + '</b> ' + esc(e.client) + '</div>'; }).join('');
       var more = list.length > 3 ? '<button type="button" class="cal-more" data-goto="' + d + '">' + esc((T.more || '+:n more').replace(':n', list.length - 3)) + '</button>' : '';
       cells += '<div class="cal-cell' + (d.slice(0, 7) !== month ? ' is-out' : '') + (d === CFG.today ? ' is-today' : '') + '" data-date="' + d + '"><button type="button" class="cal-dn" data-goto="' + d + '" aria-label="' + esc(fmt(d, { weekday: 'long', month: 'long', day: 'numeric' })) + '">' + esc(fmt(d, { day: 'numeric' })) + '</button>' + chips + more + '</div>';

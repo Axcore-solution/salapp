@@ -228,3 +228,17 @@ html[data-theme="dark"] .cal-col.drop{background-color:rgba(210,122,92,.18)}
 }
 @keyframes sheet-up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 html[data-theme="dark"] .cal-nav .cal-jump:hover{background:var(--ink-100)}
+
+/* phone month: tappable day cells with dots */
+.cal-dots{display:flex;gap:3px;flex-wrap:wrap;justify-content:center;align-items:center}
+.cal-dot{width:7px;height:7px;border-radius:50%;background:var(--c);display:block}
+.cal-dot.is-dim{opacity:.4}
+.cal-dots em{font-style:normal;font-size:10px;font-weight:700;color:var(--ink-500)}
+@media (max-width:767px){
+  .cal-cell{min-height:62px;padding:2px}
+  .cal-cell .cal-dn-m{width:100%;height:100%;min-height:56px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;padding:6px 2px}
+  .cal-cell .cal-dn-m span:first-child{display:grid;place-items:center;width:28px;height:28px;border-radius:50%}
+  .cal-cell.is-today .cal-dn-m{background:transparent;color:inherit}
+  .cal-cell.is-today .cal-dn-m span:first-child{background:var(--accent-fill);color:#fff}
+  .cal-mh{padding:8px 2px;font-size:11px}
+}

@@ -6,7 +6,6 @@
   <div><h1>{{ __('Calendar') }}</h1><p>{{ $cfg['staffOnly'] ? __('Your appointments. Tap or hover a booking for details.') : __('Everyone\'s appointments. Tap an empty time to book, tap a booking for details or to move it.') }}</p></div>
   <div class="page-actions">
     @unless ($cfg['staffOnly'])<x-export-menu dataset="appointments" :params="['period' => 'this_month']" />@endunless
-    <a href="{{ route('appointments.create') }}" class="btn btn-primary hide-phone"><x-icon name="plus" :size="17" /> {{ __('New booking') }}</a>
   </div>
 </div>
 

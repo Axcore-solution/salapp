@@ -1,6 +1,6 @@
-@props(['labels' => [], 'series' => [], 'money' => true, 'height' => 240])
+@props(['labels' => [], 'series' => [], 'money' => true, 'height' => 240, 'width' => 640])
 @php
-  $W = 640; $H = (int) $height; $padL = 52; $padR = 10; $padT = 14; $padB = 30;
+  $W = (int) $width; $H = (int) $height; $padL = 52; $padR = 10; $padT = 14; $padB = 30;
   $plotW = $W - $padL - $padR; $plotH = $H - $padT - $padB;
   $all = collect($series)->flatMap(fn ($s) => $s['values']);
   $scale = \App\Support\Money::niceScale((float) max(1, $all->max() ?? 0));
