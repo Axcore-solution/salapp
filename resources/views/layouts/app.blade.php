@@ -171,7 +171,7 @@
     </header>
 
     <main class="content" id="content">
-      @if (! is_null($trialLeft))
+      @if (! is_null($trialLeft) && request()->routeIs('dashboard'))
         <a href="{{ route('billing.index') }}" class="trial-strip" data-trial-strip><x-icon name="clock" :size="16" /><span>{{ trans_choice('{1} Free trial · :n day left|[2,*] Free trial · :n days left', $trialLeft, ['n' => $trialLeft]) }}</span><b>{{ __('Choose a plan') }} &rarr;</b></a>
       @endif
       @yield('content')
