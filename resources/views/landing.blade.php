@@ -89,7 +89,7 @@ p{margin:0}a{color:inherit;text-decoration:none}img{display:block;max-width:100%
 @media (max-width:640px){.sws{display:none}}
 @media (max-width:440px){.hdr-cta .btn-p{display:none}}
 /* language + currency switchers */
-.sws{display:flex;gap:6px;align-items:center}
+.sws{display:flex;gap:6px;align-items:center}@media (max-width:640px){.sws{display:none}}
 .sw,.sw[open]{position:relative;background:none;border:0;border-radius:0;margin:0}
 .sw summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 12px;border-radius:10px;border:1px solid rgba(255,255,255,.18);color:rgba(255,255,255,.85);font-size:13px;font-weight:600;white-space:nowrap;display:inline-flex;justify-content:flex-start}
 .sw summary:after{content:"";width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);margin-left:2px;padding:0;font-size:0}
