@@ -73,7 +73,7 @@ class PaymentController extends Controller
             'invoice_number' => $number, 'issued_on' => $payment->paid_at?->toDateString() ?? now()->toDateString(),
             'billed_to' => $a->name, 'billed_to_lines' => [$a->phone, $a->email],
             'lines' => [['description' => Payment::kindLabels()[$payment->kind].' - '.$a->lines->pluck('name')->implode(', ').' ('.Fmt::date($a->localStart()).')', 'amount' => $payment->amount()]],
-            'status' => 'Paid',
+            'status' => __('Paid'),
             'notes' => __('Paid by :method', ['method' => Payment::methodLabel($payment->method)]).($payment->reference ? ' · '.$payment->reference : ''),
         ]);
 
