@@ -11,7 +11,7 @@
     [__('What happens when someone cancels?'), __('You set the rules once: how many hours before the appointment cancelling is free, and any late fee, as a fixed amount or a percentage of the total or of what was paid. Clients see exactly what they get back before they confirm, and online refunds are issued automatically. Reception and staff can override the refund when they cancel.')],
     [__('Can each stylist have their own login?'), __('Yes. Staff only see their own calendar and appointments and can check clients in and take payments. A front desk login sees everything except accounting, settings and billing.')],
     [__('Is it available in my language?'), __('Salapp is available in English, Italian, German and Portuguese, and shows prices in your currency.')],
-    [__('How do I get started?'), __('Request a demo. We set up your salon with your own menu and team, and show you around. Subscriptions are billed monthly or yearly through the Axcore billing portal.')],
+    [__('How do I get started?'), __('Start your free trial: sign up in a minute, no credit card needed, and everything is included for 14 days. Prefer a guided tour? Request a demo and we set up your salon with your own menu and team. Subscriptions are billed monthly or yearly through the Axcore billing portal.')],
   ];
   $ldFaq = collect($faq)->map(fn ($f) => ['@type' => 'Question', 'name' => $f[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f[1]]])->all();
   $ldApp = ['@context' => 'https://schema.org', '@type' => 'SoftwareApplication', 'name' => 'Salapp', 'applicationCategory' => 'BusinessApplication', 'operatingSystem' => 'Web', 'url' => 'https://salapp.axcore.org/', 'inLanguage' => Locales::htmlLang(), 'description' => __('Online booking and salon management for salons and barber shops.'), 'publisher' => ['@type' => 'Organization', 'name' => 'Axcore Solutions', 'url' => 'https://axcore.org'], 'offers' => [['@type' => 'Offer', 'name' => __('Monthly'), 'price' => (string) $usd[0], 'priceCurrency' => 'USD'], ['@type' => 'Offer', 'name' => __('Yearly'), 'price' => (string) $usd[1], 'priceCurrency' => 'USD']]];
@@ -127,6 +127,10 @@ body{overflow-wrap:break-word;hyphens:auto}
 .hero h1 span{background:linear-gradient(90deg,#e9a58a,#f3c8b4);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero .lead{font-size:18px;color:rgba(255,255,255,.72);max-width:560px}
 .hero-btns{display:flex;gap:12px;flex-wrap:wrap;margin:28px 0 20px}
+.hero-trial{margin:-6px 0 18px;font-size:13.5px;font-weight:600;color:#f3c8b4}
+.ptrial{font-size:13px;font-weight:600;color:var(--teal);margin:0 0 14px}
+.pdemo{display:block;text-align:center;margin-top:12px;font-size:14px;font-weight:600;color:var(--ink-5)}
+.pdemo:hover{color:var(--teal)}
 .hero-note{display:flex;gap:10px;font-size:13.5px;color:rgba(255,255,255,.62);max-width:520px}
 .ticks{display:flex;gap:10px 22px;flex-wrap:wrap;margin-top:22px;font-size:13.5px;color:rgba(255,255,255,.8)}
 .ticks span:before{content:"\2713";color:#e9a58a;font-weight:700;margin-right:7px}
@@ -263,14 +267,14 @@ html[data-theme="dark"] .eyebrow:before{background:var(--teal)}
           <div class="swm">@foreach (Currencies::codes() as $code)<a href="{{ route('currency.set', $code) }}" @if ($code === $cur) class="cur" aria-current="true" @endif>{{ $code }} {{ Currencies::symbol($code) }}</a>@endforeach</div>
         </details>
       </div>
-      <a href="/login" class="btn btn-g">{{ __('Log in') }}</a>
-      <a href="#demo" class="btn btn-p">{{ __('Request a demo') }}</a>
+      <a href="/login" class="btn btn-g hdr-login">{{ __('Log in') }}</a>
+      <a href="{{ route('signup') }}" class="btn btn-p">{{ __('Start free trial') }}</a>
       <button class="burger tt" type="button" data-theme-quick aria-label="{{ __('Switch theme') }}" title="{{ __('Switch theme') }}"><svg class="i-sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="i-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
       <button class="burger" id="burger" type="button" aria-label="{{ __('Open menu') }}" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
   </div>
   <div class="mnav" id="mnav">
-    <a href="#demo" class="mdemo">{{ __('Request a demo') }}</a><a href="#features">{{ __('Features') }}</a><a href="#how">{{ __('How it works') }}</a><a href="#pricing">{{ __('Pricing') }}</a><a href="#faq">{{ __('FAQ') }}</a><a href="/login">{{ __('Log in') }}</a>
+    <a href="{{ route('signup') }}" class="mdemo">{{ __('Start free trial') }}</a><a href="#demo">{{ __('Request a demo') }}</a><a href="#features">{{ __('Features') }}</a><a href="#how">{{ __('How it works') }}</a><a href="#pricing">{{ __('Pricing') }}</a><a href="#faq">{{ __('FAQ') }}</a><a href="/login">{{ __('Log in') }}</a>
     <div class="mrow"><span>{{ __('Language') }}</span><div>@foreach (Locales::ALL as $code => $row)<a href="{{ route('locale.set', $code) }}" hreflang="{{ $row[2] }}" lang="{{ $row[2] }}" @if ($code === $loc) class="cur" aria-current="true" @endif>{{ $row[0] }}</a>@endforeach</div></div>
     <div class="mrow"><span>{{ __('Currency') }}</span><div>@foreach (Currencies::codes() as $code)<a href="{{ route('currency.set', $code) }}" @if ($code === $cur) class="cur" aria-current="true" @endif>{{ $code }} {{ Currencies::symbol($code) }}</a>@endforeach</div></div>
   </div>
@@ -284,7 +288,8 @@ html[data-theme="dark"] .eyebrow:before{background:var(--teal)}
       <span class="pill"><i></i> {{ __('Booking software for salons and barber shops') }}</span>
       <h1>{{ __('Fill every chair.') }} <span>{{ __('Lose no-shows.') }}</span></h1>
       <p class="lead">{{ __('Salapp gives your salon an online booking page, a calendar your whole team loves, and deposits and refunds that run themselves.') }}</p>
-      <div class="hero-btns"><a href="#demo" class="btn btn-p btn-lg">{{ __('Request a demo') }}</a><a href="#features" class="btn btn-g btn-lg">{{ __('See what is inside') }}</a></div>
+      <div class="hero-btns"><a href="{{ route('signup') }}" class="btn btn-p btn-lg">{{ __('Start free trial') }}</a><a href="#demo" class="btn btn-g btn-lg">{{ __('Request a demo') }}</a></div>
+      <p class="hero-trial">{{ __('14 days free · full access · no credit card required') }}</p>
       <div class="ticks"><span>{{ __('Pay-at-salon or online deposits') }}</span><span>{{ __('Reminders by email') }}</span><span>{{ __('Your logo and colours') }}</span></div>
     </div>
     <div class="stage" aria-hidden="true">
@@ -355,9 +360,9 @@ html[data-theme="dark"] .eyebrow:before{background:var(--teal)}
     <div class="sh rv"><span class="eyebrow">{{ __('Pricing') }}</span><h2>{{ __('One simple price') }}</h2><p>{{ __('Unlimited staff, clients and bookings. No setup fee, no commission on your bookings.') }}</p></div>
     <div class="pgrid">
       <div class="pc rv"><h3>{{ __('Monthly') }}</h3><div class="amt">{{ $price['monthly'] }}<small>{{ __('per month') }}</small></div><p>{{ __('Flexible, cancel any time.') }}</p>
-        <ul><li>{{ __('Unlimited staff, services and clients') }}</li><li>{{ __('Online booking with deposits and refunds') }}</li><li>{{ __('Calendar, reminders and receipts') }}</li><li>{{ __('Accounting, reports and exports') }}</li></ul><a href="#demo" class="btn btn-o btn-block" style="width:100%">{{ __('Request a demo') }}</a></div>
+        <ul><li>{{ __('Unlimited staff, services and clients') }}</li><li>{{ __('Online booking with deposits and refunds') }}</li><li>{{ __('Calendar, reminders and receipts') }}</li><li>{{ __('Accounting, reports and exports') }}</li></ul><p class="ptrial">{{ __('14-day free trial · everything included · no credit card') }}</p><a href="{{ route('signup') }}" class="btn btn-o btn-block" style="width:100%">{{ __('Start free trial') }}</a><a href="#demo" class="pdemo">{{ __('Request a demo') }}</a></div>
       <div class="pc best rv"><span class="rib">{{ __('Best value') }}</span><h3>{{ __('Yearly') }}</h3><div class="amt">{{ $price['yearly'] }}<small>{{ __('per year') }}</small></div><p>{{ __('Two months free compared to monthly.') }}</p>
-        <ul><li>{{ __('Unlimited staff, services and clients') }}</li><li>{{ __('Online booking with deposits and refunds') }}</li><li>{{ __('Calendar, reminders and receipts') }}</li><li>{{ __('Accounting, reports and exports') }}</li></ul><a href="#demo" class="btn btn-p" style="width:100%">{{ __('Request a demo') }}</a></div>
+        <ul><li>{{ __('Unlimited staff, services and clients') }}</li><li>{{ __('Online booking with deposits and refunds') }}</li><li>{{ __('Calendar, reminders and receipts') }}</li><li>{{ __('Accounting, reports and exports') }}</li></ul><p class="ptrial">{{ __('14-day free trial · everything included · no credit card') }}</p><a href="{{ route('signup') }}" class="btn btn-p" style="width:100%">{{ __('Start free trial') }}</a><a href="#demo" class="pdemo">{{ __('Request a demo') }}</a></div>
     </div>
     <p class="pnote">{{ __('Subscriptions are billed in USD, EUR or GBP; other currencies show an indicative price.') }}</p>
     <p class="pnote" style="margin-top:12px"><strong>{{ __('See it first.') }}</strong> {{ __('Request a demo and we set up your salon for you.') }}</p>
@@ -412,7 +417,7 @@ html[data-theme="dark"] .eyebrow:before{background:var(--teal)}
     <div class="fgrid2">
       <div><a href="/" aria-label="{{ __('Salapp home') }}" style="display:inline-block"><img class="logo" src="/assets/brand/salapp-logo-white.png" alt="Salapp" width="181" height="40"></a><p style="max-width:340px">{{ __('Online booking and salon management for salons and barber shops.') }}</p>
         <a class="by" href="https://axcore.org" target="_blank" rel="noopener"><img src="/assets/brand/axcore-mark-white.png" alt="" width="22" height="22"><span>{{ __('Built by Axcore Solutions') }}</span></a></div>
-      <div><h4>{{ __('Product') }}</h4><ul><li><a href="#features">{{ __('Features') }}</a></li><li><a href="#pricing">{{ __('Pricing') }}</a></li><li><a href="#faq">{{ __('FAQ') }}</a></li><li><a href="/login">{{ __('Log in') }}</a></li></ul></div>
+      <div><h4>{{ __('Product') }}</h4><ul><li><a href="#features">{{ __('Features') }}</a></li><li><a href="#pricing">{{ __('Pricing') }}</a></li><li><a href="#faq">{{ __('FAQ') }}</a></li><li><a href="{{ route('signup') }}">{{ __('Start free trial') }}</a></li><li><a href="#demo">{{ __('Request a demo') }}</a></li><li><a href="/login">{{ __('Log in') }}</a></li></ul></div>
       <div><h4>{{ __('Contact') }}</h4><ul><li><a href="mailto:mail@axcore.org">mail@axcore.org</a></li><li><a href="https://wa.me/393522011812" target="_blank" rel="noopener">WhatsApp</a></li><li><a href="https://axcore.org" target="_blank" rel="noopener">axcore.org</a></li></ul></div>
     </div>
     <div class="copy"><span>&copy; {{ date('Y') }} Axcore Solutions</span><span><a href="https://axcore.org/privacy-policy/" target="_blank" rel="noopener">{{ __('Privacy') }}</a> &nbsp;&middot;&nbsp; <a href="https://axcore.org/terms-conditions/" target="_blank" rel="noopener">{{ __('Terms') }}</a> &nbsp;&middot;&nbsp; <a href="https://db-ip.com" target="_blank" rel="noopener">IP Geolocation by DB-IP</a></span></div>

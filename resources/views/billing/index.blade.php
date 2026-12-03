@@ -14,7 +14,7 @@
 </div>
 
 @if (session('subscription_expired'))
-  <div class="callout danger" data-animate style="margin-bottom:18px"><x-icon name="lock" :size="20" /><div><b>{{ __('Your subscription has ended.') }}</b> {{ __('Choose a plan below to get your salon back online.') }}</div></div>
+  <div class="callout danger" data-animate style="margin-bottom:18px"><x-icon name="lock" :size="20" /><div>@if ($subscription && $subscription->status === 'trialing')<b>{{ __('Your free trial has ended.') }}</b> {{ __('Choose a plan below to continue. Your data is kept: nothing has been deleted.') }}@else<b>{{ __('Your subscription has ended.') }}</b> {{ __('Choose a plan below to get your salon back online.') }}@endif</div></div>
 @endif
 
 <div class="grid grid-main">

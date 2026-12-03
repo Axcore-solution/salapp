@@ -34,6 +34,8 @@
           ? __('Trial: :n days left', ['n' => max(0, (int) ceil(now()->diffInDays($subscription->trial_ends_at, false)))])
           : ($subscription->plan === 'yearly' ? __('Yearly plan') : ($subscription->plan === 'monthly' ? __('Monthly plan') : ucfirst($subscription->plan))))
       : __('No plan');
+  $trialLeft = $isOwner && $subscription && $subscription->status === 'trialing' && $subscription->trial_ends_at && $subscription->trial_ends_at->isFuture()
+      ? max(1, (int) ceil(now()->diffInDays($subscription->trial_ends_at, false))) : null;
   $roleKey = $u->getRoleNames()->first() ?? 'staff';
   $roleLabel = ['owner' => __('Owner'), 'reception' => __('Front desk'), 'staff' => __('Staff')][$roleKey] ?? ucfirst($roleKey);
   $htmlLang = \Axcore\CoreSaas\Support\Locales::htmlLang();
@@ -88,6 +90,9 @@
     @endforeach
 
     <div class="sidebar-foot">
+      @if (! is_null($trialLeft))
+        <a href="{{ route('billing.index') }}" class="trial-chip" data-trial-chip><b>{{ trans_choice('{1} Free trial · :n day left|[2,*] Free trial · :n days left', $trialLeft, ['n' => $trialLeft]) }}</b><span>{{ __('Choose a plan') }} &rarr;</span></a>
+      @endif
       <a href="{{ $isOwner ? route('settings.edit') : route('dashboard') }}" class="gym-card">
         @if ($org?->logoUrl())
           <span class="gym-logo"><img src="{{ $org->logoUrl() }}" alt=""></span>
@@ -166,6 +171,9 @@
     </header>
 
     <main class="content" id="content">
+      @if (! is_null($trialLeft))
+        <a href="{{ route('billing.index') }}" class="trial-strip" data-trial-strip><x-icon name="clock" :size="16" /><span>{{ trans_choice('{1} Free trial · :n day left|[2,*] Free trial · :n days left', $trialLeft, ['n' => $trialLeft]) }}</span><b>{{ __('Choose a plan') }} &rarr;</b></a>
+      @endif
       @yield('content')
     </main>
 

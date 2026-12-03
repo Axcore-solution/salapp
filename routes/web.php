@@ -4,6 +4,7 @@ use App\Http\Controllers\AccountingController;
 use App\Http\Controllers\AppointmentController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
+use App\Http\Controllers\Auth\SignupController;
 use App\Http\Controllers\BillingController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\ClientController;
@@ -43,6 +44,9 @@ Route::get('/calendar/{token}.ics', [PublicSalonController::class, 'feed'])->nam
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'show'])->name('login');
     Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:10,1,login');
+    Route::get('/signup', [SignupController::class, 'show'])->name('signup');
+    Route::get('/register', fn () => redirect()->route('signup'));
+    Route::post('/signup', [SignupController::class, 'store'])->name('signup.store')->middleware(['throttle:5,1,signup-min', 'throttle:20,60,signup-hour']);
     Route::get('/forgot-password', [PasswordResetController::class, 'request'])->name('password.request');
     Route::post('/forgot-password', [PasswordResetController::class, 'email'])->name('password.email')->middleware('throttle:5,1,forgot');
     Route::get('/reset-password/{token}', [PasswordResetController::class, 'edit'])->name('password.reset');
@@ -50,7 +54,7 @@ Route::middleware('guest')->group(function () {
 });
 Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
-Route::middleware(['auth', 'tenant', 'share.tenant', 'subscription.active'])->group(function () {
+Route::middleware(['auth', 'tenant', 'share.tenant', \App\Http\Middleware\EnsureSalonSubscription::class])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'show'])->name('dashboard');
 
     // Calendar (staff users only ever get their own appointments)
