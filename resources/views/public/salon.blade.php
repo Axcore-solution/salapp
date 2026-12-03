@@ -40,6 +40,7 @@
   .pay-opt{display:flex;gap:12px;align-items:flex-start;padding:13px 14px;border:1.5px solid var(--border);border-radius:12px;background:#fff;cursor:pointer;margin-bottom:8px}
   .pay-opt:has(input:checked){border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 14%,transparent)}
   .pay-opt b{display:block}.pay-opt small{color:var(--ink-500);font-size:12.5px}
+  .pay-note{padding:13px 14px;border:1.5px solid var(--border);border-radius:12px;background:#fff;font-size:14px;margin:0}
   .sum{background:var(--ink-50);border-radius:14px;padding:14px 16px;font-size:14px;margin-bottom:16px}
   .sum .row2{display:flex;justify-content:space-between;gap:12px;padding:3px 0}.sum .tot{border-top:1px solid var(--border);margin-top:6px;padding-top:8px;font-weight:700}
   .policy{font-size:13px;color:var(--ink-600);background:var(--amber-50);border:1px solid #fbe3b4;border-radius:12px;padding:12px 14px;margin-bottom:14px}
@@ -120,9 +121,28 @@
         <div class="field"><label class="label" for="b-notes">{{ __('Notes') }} <span class="opt">{{ __('(optional)') }}</span></label><textarea class="textarea" id="b-notes" name="notes" rows="2" maxlength="500">{{ old('notes') }}</textarea></div>
       </div>
       <div class="step locked" id="st-pay"><h4><i>4</i> {{ __('Payment') }}</h4>
-        <label class="pay-opt"><input type="radio" name="payment_mode" value="cash" {{ old('payment_mode', 'cash') === 'cash' ? 'checked' : '' }}><span><b>{{ __('Pay at the salon (cash)') }}</b><small>{{ __('No deposit needed. Pay when you visit.') }}</small></span></label>
-        @if (count($providers))
-          <label class="pay-opt"><input type="radio" name="payment_mode" value="online" {{ old('payment_mode') === 'online' ? 'checked' : '' }}><span><b>{{ __('Pay online') }}</b><small id="dep-text">{{ $settings->deposit_percent >= 100 ? __('Pay the full amount now.') : __('Pay a :pct% deposit now, the rest at the salon.', ['pct' => $settings->deposit_percent]) }}</small></span></label>
+        @php
+          $oldChoice = old('payment_choice', in_array('cash', $choices, true) ? 'cash' : $choices[0]);
+          $payText = [
+            'cash' => [__('Pay at the salon (cash)'), __('No deposit needed. Pay when you visit.')],
+            'deposit' => [__('Pay a deposit now'), __('Pay a :pct% deposit now, the rest at the salon.', ['pct' => $settings->deposit_percent])],
+            'full' => [__('Pay in full now'), __('Pay the full amount now. Nothing left to pay at the salon.')],
+          ];
+        @endphp
+        @if (count($choices) === 1)
+          @php $only = $choices[0]; @endphp
+          <input type="hidden" name="payment_choice" value="{{ $only }}">
+          @if ($only === 'cash')
+            <p class="pay-note" id="pay-note"><b>{{ __('Pay at the salon') }}</b><br><span class="muted">{{ __('No payment is needed now. You pay when you visit.') }}</span></p>
+          @else
+            <p class="pay-note" id="pay-note" data-choice="{{ $only }}"><b data-pay-label="{{ $only }}">{{ $only === 'full' ? __('Pay in full now') : __('Pay a deposit now') }}</b><br><span class="muted">{{ $payText[$only][1] }}</span></p>
+          @endif
+        @else
+          @foreach ($choices as $c)
+            <label class="pay-opt"><input type="radio" name="payment_choice" value="{{ $c }}" {{ $oldChoice === $c ? 'checked' : '' }}><span><b data-pay-label="{{ $c }}">{{ $payText[$c][0] }}</b><small>{{ $payText[$c][1] }}</small></span></label>
+          @endforeach
+        @endif
+        @if (count($providers) && count($choices) && $choices !== ['cash'])
           <div id="prov" style="display:none">
             @if (count($providers) > 1)
               <div class="field"><label class="label" for="provider">{{ __('Pay with') }}</label><select class="select" id="provider" name="provider">@foreach ($providers as $k => $label)<option value="{{ $k }}">{{ $label }}</option>@endforeach</select></div>
@@ -130,15 +150,14 @@
               <input type="hidden" name="provider" value="{{ array_key_first($providers) }}">
             @endif
           </div>
-        @elseif (! $currencyOnline)
-          <p class="help">{{ __('Online payment is not available for this salon. You pay at the salon.') }}</p>
         @endif
-        @error('payment_mode')<span class="error">{{ $message }}</span>@enderror
+        @error('payment_choice')<span class="error">{{ $message }}</span>@enderror
       </div>
 
       @if ($settings->refund_policy_text || $settings->refunds_enabled)
         <div class="policy"><b>{{ __('Cancellation policy') }}</b><br>
-          {{ $settings->refund_policy_text ?: ($settings->refunds_enabled ? __('Free cancellation up to :h hours before your appointment.', ['h' => $settings->refund_window_hours]) : __('Deposits are not refundable.')) }}</div>
+          {{ $settings->refund_policy_text ?: ($settings->refunds_enabled ? __('Free cancellation up to :h hours before your appointment.', ['h' => $settings->refund_window_hours]) : __('Deposits are not refundable.')) }}
+          @if ($settings->refunds_enabled && $settings->late_cancel_fee_type === 'percent' && $settings->late_cancel_fee_value > 0)<br><span class="muted">{{ $settings->late_cancel_fee_basis === 'paid' ? __('Late cancellation fee: :pct% of the amount you paid.', ['pct' => $settings->late_cancel_fee_value]) : __('Late cancellation fee: :pct% of the appointment total, never more than you paid.', ['pct' => $settings->late_cancel_fee_value]) }}</span>@endif</div>
       @endif
       <button type="submit" class="btn btn-primary btn-lg btn-block" id="go" disabled style="background:var(--brand)"><x-icon name="check" :size="18" /> <span id="go-t">{{ __('Confirm booking') }}</span></button>
       <p class="muted" style="font-size:12px;margin-top:10px;text-align:center">{{ __('You will get a confirmation by email and can cancel from your appointment page.') }}</p>
@@ -150,7 +169,7 @@
 @section('scripts')
 @if ($hasMenu && $staff->isNotEmpty())
 @php
-  $bookCfg = $js + ['old' => ['staff' => old('staff', 'any'), 'time' => old('time'), 'mode' => old('payment_mode', 'cash')], 'locale' => \Axcore\CoreSaas\Support\Locales::htmlLang(), 'online' => count($providers) > 0, 'depositPct' => $settings->deposit_percent];
+  $bookCfg = $js + ['old' => ['staff' => old('staff', 'any'), 'time' => old('time'), 'choice' => old('payment_choice')], 'locale' => \Axcore\CoreSaas\Support\Locales::htmlLang(), 'depositPct' => $settings->deposit_percent];
 @endphp
 <script>window.BOOK = {!! json_encode($bookCfg, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!};</script>
 <script src="/assets/booking.js?v={{ $assetVersion }}" defer></script>

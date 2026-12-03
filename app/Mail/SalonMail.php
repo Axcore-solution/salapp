@@ -49,8 +49,10 @@ class SalonMail extends BrandedMailable
             __('Total') => self::money($a, $a->total_cents),
         ];
         if ($a->payment_mode === 'online' && $a->deposit_cents > 0) {
-            $rows[__('Paid online')] = self::money($a, max(0, $a->paidCents()));
-            $rows[__('Due at the salon')] = self::money($a, $a->balanceCents());
+            $rows[$a->isFullOnline() ? __('Paid online (in full)') : __('Paid online')] = self::money($a, max(0, $a->paidCents()));
+            if (! $a->isFullOnline() || $a->balanceCents() > 0) {
+                $rows[__('Due at the salon')] = self::money($a, $a->balanceCents());
+            }
         } else {
             $rows[__('Payment')] = __('Pay at the salon');
         }

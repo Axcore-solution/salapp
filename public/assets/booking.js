@@ -22,8 +22,26 @@
     ids.forEach(function (id) { var s = svcById[id]; mins += s.minutes; total += s.price; rows += '<div class="row2"><span>' + esc(s.name) + '</span><span>' + esc(s.priceLabel) + '</span></div>'; });
     var dur = mins >= 60 ? Math.floor(mins / 60) + ' h' + (mins % 60 ? ' ' + (mins % 60) + ' min' : '') : mins + ' min';
     rows += '<div class="row2 tot"><span>' + esc(T.total) + ' · ' + esc(dur) + '</span><span>' + esc(money(total)) + '</span></div>';
-    if (B.online && B.depositPct > 0) rows += '<div class="row2"><span class="muted">' + esc(T.dep) + ' (' + B.depositPct + '%)</span><span>' + esc(money(Math.round(total * B.depositPct) / 100)) + '</span></div>';
+    var ch = choice();
+    if (ch === 'deposit') rows += '<div class="row2"><span class="muted">' + esc(T.dep) + ' (' + B.depositPct + '%)</span><span>' + esc(money(due('deposit', total))) + '</span></div>';
+    else if (ch === 'full') rows += '<div class="row2"><span class="muted">' + esc(T.dueNow) + '</span><span>' + esc(money(total)) + '</span></div>';
     el.innerHTML = rows;
+    labels(total);
+  }
+
+  // The chosen payment option: a checked radio, or the single hidden value when the salon offers only one. The server re-validates it.
+  function choice() {
+    var r = $('input[name="payment_choice"]:checked', form) || $('input[type="hidden"][name="payment_choice"]', form);
+    return r ? r.value : 'cash';
+  }
+  function due(kind, total) { return kind === 'full' ? total : Math.round(total * B.depositPct) / 100; }
+  function totalOf(ids) { return ids.reduce(function (a, id) { return a + svcById[id].price; }, 0); }
+  function labels(total) {
+    $$('[data-pay-label]', form).forEach(function (b) {
+      var k = b.getAttribute('data-pay-label'); if (k !== 'deposit' && k !== 'full') return;
+      var t = k === 'full' ? T.payFull : T.payDeposit; if (!b.getAttribute('data-orig')) b.setAttribute('data-orig', b.textContent);
+      b.textContent = total > 0 && t ? t.replace(':amount', money(due(k, total))) : b.getAttribute('data-orig');
+    });
   }
 
   function renderStaff(ids) {
@@ -60,10 +78,11 @@
     lock('st-staff', !has); lock('st-date', !has); lock('st-you', !has || !t); lock('st-pay', !has || !t);
     var ok = has && !!t && $('#b-name').value.trim() && $('#b-phone').value.trim().length >= 6;
     $('#go').disabled = !ok;
-    var online = $('input[name="payment_mode"]:checked', form); var prov = $('#prov');
-    if (prov) prov.style.display = online && online.value === 'online' ? 'block' : 'none';
-    var tt = $('#go-t');
-    if (online && online.value === 'online' && has) { var tot = ids.reduce(function (a, id) { return a + svcById[id].price; }, 0); tt.textContent = T.payNow ? T.payNow.replace(':amount', money(Math.round(tot * B.depositPct) / 100)) : tt.textContent; }
+    var ch = choice(); var prov = $('#prov');
+    if (prov) prov.style.display = ch !== 'cash' ? 'block' : 'none';
+    var tt = $('#go-t'); if (!tt.getAttribute('data-orig')) tt.setAttribute('data-orig', tt.textContent);
+    tt.textContent = ch !== 'cash' && has && T.payNow ? T.payNow.replace(':amount', money(due(ch, totalOf(ids)))) : tt.getAttribute('data-orig');
+    renderSummary(ids);
   }
 
   form.addEventListener('change', function (e) {
@@ -76,6 +95,6 @@
   form.addEventListener('input', update);
   form.addEventListener('submit', function (e) { if ($('#go').disabled) { e.preventDefault(); } });
 
-  var ids0 = selected(); renderSummary(ids0); renderStaff(ids0); update(); if (ids0.length && $('#date').value) loadSlots();
-  if (B.old.mode === 'online') { var r = $('input[name="payment_mode"][value="online"]'); if (r) { r.checked = true; update(); } }
+  var ids0 = selected(); renderStaff(ids0); update(); if (ids0.length && $('#date').value) loadSlots();
+  if (B.old.choice) { var r = $('input[name="payment_choice"][value="' + B.old.choice + '"]'); if (r) { r.checked = true; update(); } }
 })();

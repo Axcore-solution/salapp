@@ -51,7 +51,7 @@
               <td data-label="{{ __('Services') }}">{{ $a->serviceNames() }}</td>
               <td data-label="{{ __('Staff') }}"><span style="display:inline-flex;align-items:center;gap:7px"><i style="width:9px;height:9px;border-radius:50%;background:{{ $a->staff?->color }}"></i>{{ $a->staff?->name }}</span></td>
               <td data-label="{{ __('Total') }}" class="nowrap">{{ \App\Support\Money::format($a->total_cents / 100) }}</td>
-              <td data-label="{{ __('Paid') }}" class="nowrap">{{ $paid ? \App\Support\Money::format($paid / 100) : '-' }}@if ($a->payment_mode === 'online')<span class="badge plain badge-info" style="margin-left:6px">{{ __('Online') }}</span>@endif</td>
+              <td data-label="{{ __('Paid') }}" class="nowrap">{{ $paid ? \App\Support\Money::format($paid / 100) : '-' }}@if ($a->payment_mode === 'online')<span class="badge plain badge-info" style="margin-left:6px">{{ $a->isFullOnline() ? __('Online (paid in full)') : __('Online') }}</span>@endif</td>
               <td data-label="{{ __('Status') }}"><x-appt-status :a="$a" /></td>
               <td><div class="row-actions"><a class="btn btn-secondary btn-sm" href="{{ route('appointments.show', $a) }}">{{ __('Open') }} <x-icon name="chevron-right" :size="15" /></a></div></td>
             </tr>

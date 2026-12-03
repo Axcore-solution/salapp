@@ -44,7 +44,7 @@
         <dt>{{ __('When') }}</dt><dd>{{ __(':date at :time', ['date' => \App\Support\Fmt::shortLongDate($s), 'time' => \App\Support\Fmt::time($s)]) }}</dd>
         <dt>{{ __('Duration') }}</dt><dd>{{ \App\Models\Service::durationLabel($a->durationMinutes()) }}</dd>
         <dt>{{ __('Staff') }}</dt><dd>{{ $a->staff?->name }}</dd>
-        <dt>{{ __('Payment') }}</dt><dd>{{ $a->payment_mode === 'online' ? __('Online (deposit)') : __('Pay at the salon') }}</dd>
+        <dt>{{ __('Payment') }}</dt><dd>{{ $a->payment_mode === 'online' ? ($a->isFullOnline() ? __('Online (paid in full)') : __('Online (deposit)')) : __('Pay at the salon') }}</dd>
         <dt>{{ __('Booked') }}</dt><dd>{{ $a->source === 'online' ? __('Online') : __('By the front desk') }}</dd>
         @if ($a->notes)<dt>{{ __('Notes') }}</dt><dd style="text-align:left;white-space:pre-line">{{ $a->notes }}</dd>@endif
       </dl>
@@ -78,7 +78,7 @@
           </tbody>
         </table></div>
       @else
-        <x-empty-state icon="wallet" :title="__('No payments yet')" :text="$a->payment_mode === 'online' ? __('The online deposit will appear here once it is paid.') : __('Record what the client pays at the salon.')" />
+        <x-empty-state icon="wallet" :title="__('No payments yet')" :text="$a->payment_mode === 'online' ? ($a->isFullOnline() ? __('The online payment will appear here once it is paid.') : __('The online deposit will appear here once it is paid.')) : __('Record what the client pays at the salon.')" />
       @endif
     </section>
   </div>
@@ -88,7 +88,7 @@
       <h3>{{ __('Payment summary') }}</h3>
       <dl class="dl mt-4">
         <dt>{{ __('Total') }}</dt><dd>{{ $m($a->total_cents) }}</dd>
-        @if ($a->deposit_cents > 0)<dt>{{ __('Deposit (:pct%)', ['pct' => $a->depositPercent()]) }}</dt><dd>{{ $m($a->deposit_cents) }} <span class="badge plain {{ $paid >= $a->deposit_cents ? 'badge-success' : 'badge-warning' }}" style="margin-left:6px">{{ $paid >= $a->deposit_cents ? __('Paid') : __('Pending') }}</span></dd>@endif
+        @if ($a->deposit_cents > 0)<dt>{{ $a->isFullOnline() ? __('Online payment (in full)') : __('Deposit (:pct%)', ['pct' => $a->depositPercent()]) }}</dt><dd>{{ $m($a->deposit_cents) }} <span class="badge plain {{ $paid >= $a->deposit_cents ? 'badge-success' : 'badge-warning' }}" style="margin-left:6px">{{ $paid >= $a->deposit_cents ? __('Paid') : __('Pending') }}</span></dd>@endif
         <dt>{{ __('Paid so far') }}</dt><dd>{{ $m($paid) }}</dd>
         <dt><b>{{ __('Balance due') }}</b></dt><dd style="font:600 18px var(--font-display);color:{{ $balance > 0 ? 'var(--red-600)' : 'var(--green-700)' }}">{{ $m($balance) }}</dd>
       </dl>

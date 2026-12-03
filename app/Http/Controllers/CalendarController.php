@@ -76,7 +76,10 @@ class CalendarController extends Controller
             $paid = max(0, $a->paidCents());
             $dep = null;
             if ($a->payment_mode === 'online' && $a->deposit_cents > 0) {
-                $dep = ['amount' => $money($a->deposit_cents), 'percent' => $a->depositPercent(), 'paid' => $paid >= $a->deposit_cents, 'label' => $paid >= $a->deposit_cents ? __('Deposit paid') : __('Deposit pending')];
+                $full = $a->isFullOnline();
+                $isPaid = $paid >= $a->deposit_cents;
+                $dep = ['amount' => $money($a->deposit_cents), 'percent' => $a->depositPercent(), 'paid' => $isPaid, 'full' => $full, 'title' => $full ? __('Full payment') : __('Deposit'),
+                    'label' => $full ? ($isPaid ? __('Paid in full') : __('Payment pending')) : ($isPaid ? __('Deposit paid') : __('Deposit pending'))];
             }
 
             return [

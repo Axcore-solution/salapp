@@ -27,8 +27,8 @@
       <dt>{{ __('Where') }}</dt><dd>{{ $org->name }}{{ $org->address ? ', '.$org->address : '' }}</dd>
       <dt>{{ __('Total') }}</dt><dd>{{ $m($a->total_cents) }}</dd>
       @if ($a->payment_mode === 'online' && $a->deposit_cents > 0)
-        <dt>{{ __('Paid online') }}</dt><dd>{{ $m($paid) }}</dd>
-        @if (in_array($a->status, ['confirmed', 'checked_in'], true))<dt>{{ __('Due at the salon') }}</dt><dd>{{ $m($a->balanceCents()) }}</dd>@endif
+        <dt>{{ $a->isFullOnline() ? __('Paid online (in full)') : __('Paid online') }}</dt><dd>{{ $m($paid) }}</dd>
+        @if (in_array($a->status, ['confirmed', 'checked_in'], true) && (! $a->isFullOnline() || $a->balanceCents() > 0))<dt>{{ __('Due at the salon') }}</dt><dd>{{ $m($a->balanceCents()) }}</dd>@endif
       @elseif (in_array($a->status, ['confirmed', 'checked_in'], true))
         <dt>{{ __('Payment') }}</dt><dd>{{ __('Pay at the salon') }}</dd>
       @endif

@@ -12,6 +12,7 @@ use App\Services\Booking;
 use App\Services\Cancellations;
 use App\Support\Fmt;
 use App\Support\Ics;
+use App\Support\PaymentOptions;
 use App\Support\SalonTime;
 use Axcore\CoreSaas\Exceptions\PaymentException;
 use Axcore\CoreSaas\Models\Organization;
@@ -58,15 +59,33 @@ class PublicSalonController extends Controller
         }
     }
 
-    /** Online payment is offered only when a deposit is set and the salon has an active gateway for its currency. */
-    public static function onlineProviders(Organization $org): array
+    /** Active gateways that can take the salon's currency (USD, EUR, GBP), whatever the payment settings say. */
+    public static function gatewayProviders(Organization $org): array
     {
-        $settings = SalonSettings::for($org);
-        if ($settings->deposit_percent <= 0 || ! in_array(strtoupper((string) $org->currency), ['USD', 'EUR', 'GBP'], true)) {
+        if (! in_array(strtoupper((string) $org->currency), ['USD', 'EUR', 'GBP'], true)) {
             return [];
         }
 
         return app(OnlinePayments::class)->availableProviders($org);
+    }
+
+    /** Providers a client may actually use: none when the salon accepts cash only. */
+    public static function onlineProviders(Organization $org): array
+    {
+        $settings = SalonSettings::for($org);
+        if (! PaymentOptions::onlineWanted((string) $settings->payment_methods)) {
+            return [];
+        }
+
+        return self::gatewayProviders($org);
+    }
+
+    /** The payment choices (cash|deposit|full) the public page offers. Falls back to cash when online cannot work. */
+    public static function paymentChoices(Organization $org): array
+    {
+        $settings = SalonSettings::for($org);
+
+        return PaymentOptions::choices((string) $settings->payment_methods, (string) $settings->online_options, (int) $settings->deposit_percent, count(self::onlineProviders($org)) > 0);
     }
 
     public function show(string $slug): View
@@ -81,24 +100,27 @@ class PublicSalonController extends Controller
         $loose = Service::where('active', true)->whereNull('category_id')->whereIn('id', $served)->orderBy('sort')->get();
 
         $hours = $this->openingSummary($staff);
+        $choices = self::paymentChoices($org);
         $js = [
             'slotsUrl' => route('salon.slots', $slug),
             'today' => SalonTime::today($org)->toDateString(),
             'maxDate' => SalonTime::today($org)->addDays($settings->max_days)->toDateString(),
             'currency' => Fmt::currency(),
             'deposit' => $settings->deposit_percent,
+            'choices' => $choices,
             'staff' => $staff->map(fn ($s) => ['id' => $s->id, 'name' => $s->name, 'title' => $s->title, 'photo' => $s->photoUrl(), 'services' => $s->services->pluck('id')->values()])->values(),
             'services' => $categories->flatMap->services->concat($loose)->map(fn ($s) => ['id' => $s->id, 'name' => $s->name, 'minutes' => $s->duration_minutes, 'price' => $s->price_cents / 100, 'priceLabel' => Fmt::money($s->price_cents / 100), 'durationLabel' => Service::durationLabel($s->duration_minutes)])->values(),
             'i18n' => [
                 'any' => __('Any available'), 'noSlots' => __('No times available on this day. Try another date.'), 'pickService' => __('Choose at least one service to continue.'),
-                'loading' => __('Loading times...'), 'total' => __('Total'), 'min' => __(':n min'), 'selected' => __(':n selected'), 'dep' => __('Deposit due now'), 'payNow' => __('Pay :amount and confirm'),
+                'loading' => __('Loading times...'), 'total' => __('Total'), 'min' => __(':n min'), 'selected' => __(':n selected'), 'dep' => __('Deposit due now'), 'dueNow' => __('Due now (paid in full)'), 'payNow' => __('Pay :amount and confirm'),
+                'payDeposit' => __('Pay deposit :amount now'), 'payFull' => __('Pay in full :amount now'),
                 'pickTime' => __('Please choose a time.'), 'dayClosed' => __('Closed'), 'error' => __('Something went wrong. Please try again.'),
             ],
         ];
 
         return view('public.salon', [
             'org' => $org, 'settings' => $settings, 'categories' => $categories, 'loose' => $loose, 'staff' => $staff, 'hours' => $hours,
-            'providers' => self::onlineProviders($org), 'js' => $js, 'currencyOnline' => in_array(strtoupper((string) $org->currency), ['USD', 'EUR', 'GBP'], true),
+            'providers' => self::onlineProviders($org), 'choices' => $choices, 'js' => $js, 'currencyOnline' => in_array(strtoupper((string) $org->currency), ['USD', 'EUR', 'GBP'], true),
         ]);
     }
 
@@ -159,16 +181,33 @@ class PublicSalonController extends Controller
             'phone' => ['required', 'string', 'min:6', 'max:40', 'regex:/^[0-9+()\-\s.]+$/'],
             'email' => ['nullable', 'email', 'max:160'],
             'notes' => ['nullable', 'string', 'max:500'],
-            'payment_mode' => ['required', 'in:cash,online'],
+            'payment_choice' => ['nullable', 'in:cash,deposit,full'],
+            'payment_mode' => ['nullable', 'in:cash,online'],
             'provider' => ['nullable', 'in:stripe,paypal'],
             'website' => ['nullable', 'max:0'], // honeypot
         ], ['phone.regex' => __('Please enter a valid phone number.'), 'website.max' => __('Something went wrong. Please try again.')]);
 
+        // What the client may pick is decided here from the salon's settings; a forged value can never widen it.
         $providers = self::onlineProviders($org);
-        if ($data['payment_mode'] === 'online') {
+        $allowed = self::paymentChoices($org);
+        $choice = $data['payment_choice'] ?? null;
+        if ($choice === null && isset($data['payment_mode'])) {
+            $choice = $data['payment_mode'] === 'cash' ? 'cash' : (in_array('deposit', $allowed, true) ? 'deposit' : (in_array('full', $allowed, true) ? 'full' : 'online-unavailable'));
+        }
+        if ($choice === null && count($allowed) === 1) {
+            $choice = $allowed[0];
+        }
+        if ($choice === null || ! in_array($choice, $allowed, true)) {
+            $msg = $choice === null ? __('Please choose how you would like to pay.') : (in_array($choice, ['deposit', 'full', 'online-unavailable'], true) && count($providers) === 0
+                ? __('Online payment is not available right now. Please choose to pay at the salon.') : __('That payment option is not available. Please choose one of the options shown.'));
+
+            return back()->withInput()->withErrors(['payment_choice' => $msg]);
+        }
+        $online = $choice !== 'cash';
+        if ($online) {
             $provider = $data['provider'] ?? array_key_first($providers);
             if (! $provider || ! isset($providers[$provider])) {
-                return back()->withInput()->withErrors(['payment_mode' => __('Online payment is not available right now. Please choose to pay at the salon.')]);
+                return back()->withInput()->withErrors(['payment_choice' => __('Online payment is not available right now. Please choose to pay at the salon.')]);
             }
         }
 
@@ -176,7 +215,7 @@ class PublicSalonController extends Controller
             $a = $booking->create($org, [
                 'service_ids' => $data['services'], 'staff_id' => $data['staff'], 'date' => $data['date'], 'time' => $data['time'],
                 'name' => $data['name'], 'phone' => $data['phone'], 'email' => $data['email'] ?? null, 'notes' => $data['notes'] ?? null,
-                'payment_mode' => $data['payment_mode'], 'locale' => app()->getLocale(),
+                'payment_mode' => $online ? 'online' : 'cash', 'online_kind' => $online ? $choice : null, 'locale' => app()->getLocale(),
             ], 'online');
         } catch (RuntimeException $e) {
             return back()->withInput()->withErrors(['time' => $e->getMessage()]);
@@ -184,18 +223,18 @@ class PublicSalonController extends Controller
 
         if ($a->status === 'pending_payment') {
             try {
-                $started = app(OnlinePayments::class)->start($org, $a->deposit_cents, (string) $org->currency, __('Deposit for your appointment at :salon', ['salon' => $org->name]), $a, ['email' => $a->email, 'name' => $a->name], $provider);
+                $started = app(OnlinePayments::class)->start($org, $a->deposit_cents, (string) $org->currency, $a->deposit_cents >= $a->total_cents ? __('Payment for your appointment at :salon', ['salon' => $org->name]) : __('Deposit for your appointment at :salon', ['salon' => $org->name]), $a, ['email' => $a->email, 'name' => $a->name], $provider);
 
                 return redirect()->away($started['redirect_url']);
             } catch (PaymentException $e) {
                 $a->update(['status' => 'expired', 'hold_expires_at' => null]);
 
-                return back()->withInput()->withErrors(['payment_mode' => $e->getMessage()]);
+                return back()->withInput()->withErrors(['payment_choice' => $e->getMessage()]);
             } catch (\Throwable $e) {
                 report($e);
                 $a->update(['status' => 'expired', 'hold_expires_at' => null]);
 
-                return back()->withInput()->withErrors(['payment_mode' => __('Online payment is not available right now. Please choose to pay at the salon.')]);
+                return back()->withInput()->withErrors(['payment_choice' => __('Online payment is not available right now. Please choose to pay at the salon.')]);
             }
         }
 

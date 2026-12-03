@@ -70,7 +70,7 @@ class ExportController extends Controller
             'columns' => ['when' => ['label' => __('Date and time')], 'client' => ['label' => __('Client')], 'phone' => ['label' => __('Phone')], 'services' => ['label' => __('Services')], 'staff' => ['label' => __('Staff')], 'mode' => ['label' => __('Payment')], 'status' => ['label' => __('Status')], 'total' => ['label' => __('Total'), 'align' => 'right'], 'paid' => ['label' => __('Paid'), 'align' => 'right']],
             'rows' => $rows->map(fn (Appointment $a) => [
                 'when' => ['display' => Fmt::dateTime($a->localStart()), 'raw' => $a->localStart()->format('Y-m-d H:i')], 'client' => $a->name, 'phone' => $a->phone, 'services' => $a->lines->pluck('name')->implode(', '),
-                'staff' => $a->staff?->name, 'mode' => $a->payment_mode === 'online' ? __('Online') : __('Cash'), 'status' => $a->statusLabel(), 'total' => self::money($a->total_cents / 100), 'paid' => self::money(max(0, $a->paidCents()) / 100),
+                'staff' => $a->staff?->name, 'mode' => $a->payment_mode === 'online' ? ($a->isFullOnline() ? __('Online (paid in full)') : __('Online (deposit)')) : __('Cash'), 'status' => $a->statusLabel(), 'total' => self::money($a->total_cents / 100), 'paid' => self::money(max(0, $a->paidCents()) / 100),
             ])->all(),
             'empty' => __('No appointments in this period.'),
         ]], ['subtitle' => $period->label(), 'summary' => [['label' => __('Appointments'), 'value' => (string) $rows->count()], ['label' => __('Completed'), 'value' => (string) $rows->where('status', 'completed')->count()], ['label' => __('Cancelled or no-show'), 'value' => (string) $rows->whereIn('status', ['cancelled', 'no_show'])->count()]]], 'landscape', 'appointments-'.$period->key];

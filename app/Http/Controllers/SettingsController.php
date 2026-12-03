@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\SalonSettings;
 use App\Support\ImageStore;
+use App\Support\PaymentOptions;
+use App\Support\RefundPolicy;
 use Axcore\CoreSaas\Models\Organization;
 use Axcore\CoreSaas\Support\Color;
 use Axcore\CoreSaas\Support\Currencies;
@@ -26,6 +28,7 @@ class SettingsController extends Controller
             'organization' => $org, 'settings' => SalonSettings::for($org), 'swatches' => self::SWATCHES,
             'zones' => collect(\DateTimeZone::listIdentifiers())->groupBy(fn ($z) => explode('/', $z)[0]),
             'onlineCurrency' => in_array(strtoupper((string) $org->currency), ['USD', 'EUR', 'GBP'], true),
+            'gatewayReady' => count(PublicSalonController::gatewayProviders($org)) > 0,
         ]);
     }
 
@@ -44,12 +47,26 @@ class SettingsController extends Controller
             'logo' => ['nullable', 'file', 'image', 'mimes:png,jpg,jpeg,webp', 'max:4096', 'dimensions:min_width=40,min_height=40,max_width=6000,max_height=6000'],
             'slot_step' => ['required', 'integer', Rule::in([5, 10, 15, 20, 30, 45, 60])],
             'lead_hours' => ['required', 'integer', 'min:0', 'max:720'], 'max_days' => ['required', 'integer', 'min:1', 'max:365'], 'buffer_minutes' => ['required', 'integer', 'min:0', 'max:240'],
-            'deposit_percent' => ['required', 'integer', 'min:0', 'max:100'],
+            'payment_methods' => ['nullable', Rule::in(PaymentOptions::METHODS)],
+            'online_options' => ['nullable', Rule::in(PaymentOptions::ONLINE)],
             'refund_window_hours' => ['required', 'integer', 'min:0', 'max:2160'],
             'late_cancel_fee_type' => ['required', Rule::in(['none', 'percent', 'fixed'])],
+            'late_cancel_fee_basis' => ['nullable', Rule::in(RefundPolicy::FEE_BASES)],
             'late_cancel_fee_percent' => ['nullable', 'integer', 'min:0', 'max:100'], 'late_cancel_fee_amount' => ['nullable', 'numeric', 'min:0', 'max:1000000'],
             'refund_policy_text' => ['nullable', 'string', 'max:1500'],
         ]);
+
+        // Online payment settings. The deposit percent only matters (and is only required) when online payment is accepted with a deposit option.
+        $current = SalonSettings::for($org);
+        $methods = $data['payment_methods'] ?? $current->payment_methods;
+        $options = $data['online_options'] ?? $current->online_options;
+        $deposit = (int) $current->deposit_percent;
+        if (PaymentOptions::onlineWanted($methods) && PaymentOptions::includesDeposit($options)) {
+            $request->validate(['deposit_percent' => ['required', 'integer', 'min:1', 'max:99']]);
+            $deposit = (int) $request->input('deposit_percent');
+        } elseif (preg_match('/^\d+$/', (string) $request->input('deposit_percent')) && (int) $request->input('deposit_percent') >= 1 && (int) $request->input('deposit_percent') <= 99) {
+            $deposit = (int) $request->input('deposit_percent'); // not used now, but keep what the owner typed
+        }
 
         $update = [
             'name' => $data['name'], 'slug' => $data['slug'], 'billing_email' => $data['billing_email'] ?? null, 'address' => $data['address'] ?? null, 'phone' => $data['phone'] ?? null,
@@ -77,8 +94,9 @@ class SettingsController extends Controller
         };
         SalonSettings::for($org)->update([
             'timezone' => $data['timezone'], 'slot_step' => $data['slot_step'], 'lead_hours' => $data['lead_hours'], 'max_days' => $data['max_days'], 'buffer_minutes' => $data['buffer_minutes'],
-            'deposit_percent' => $data['deposit_percent'], 'public_enabled' => $request->boolean('public_enabled'), 'refunds_enabled' => $request->boolean('refunds_enabled'),
+            'deposit_percent' => $deposit, 'payment_methods' => $methods, 'online_options' => $options, 'public_enabled' => $request->boolean('public_enabled'), 'refunds_enabled' => $request->boolean('refunds_enabled'),
             'refund_window_hours' => $data['refund_window_hours'], 'late_cancel_fee_type' => $data['late_cancel_fee_type'], 'late_cancel_fee_value' => $fee,
+            'late_cancel_fee_basis' => $data['late_cancel_fee_basis'] ?? $current->late_cancel_fee_basis ?? 'total',
             'no_show_keeps_deposit' => $request->boolean('no_show_keeps_deposit'), 'refund_policy_text' => $data['refund_policy_text'] ?? null, 'notify_email' => $data['notify_email'] ?? null,
         ]);
 

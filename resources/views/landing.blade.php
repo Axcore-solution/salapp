@@ -7,8 +7,8 @@
   $usd = Currencies::PRICES['USD'];
   $faq = [
     [__('Do my clients need an account to book?'), __('No. They pick services, a time, enter their name and phone, and they are booked. They get an email with a link to view or cancel.')],
-    [__('Can clients pay online?'), __('Yes. Connect your own Stripe or PayPal account and set a deposit from 1 to 100 percent. Clients can always choose to pay at the salon instead. Online payments work in USD, EUR and GBP.')],
-    [__('What happens when someone cancels?'), __('You set the rules once: how many hours before the appointment cancelling is free, and any late fee. Clients see exactly what they get back before they confirm, and online refunds are issued automatically.')],
+    [__('Can clients pay online?'), __('You choose what you accept: pay at the salon, online, or both. Connect your own Stripe or PayPal account and ask for a deposit (1 to 99 percent), the full amount, or let the client pick. Online payments work in USD, EUR and GBP.')],
+    [__('What happens when someone cancels?'), __('You set the rules once: how many hours before the appointment cancelling is free, and any late fee, as a fixed amount or a percentage of the total or of what was paid. Clients see exactly what they get back before they confirm, and online refunds are issued automatically. Reception and staff can override the refund when they cancel.')],
     [__('Can each stylist have their own login?'), __('Yes. Staff only see their own calendar and appointments and can check clients in and take payments. A front desk login sees everything except accounting, settings and billing.')],
     [__('Is it available in my language?'), __('Salapp is available in English, Italian, German and Portuguese, and shows prices in your currency.')],
     [__('How do I get started?'), __('Request a demo. We set up your salon with your own menu and team, and show you around. Subscriptions are billed monthly or yearly through the Axcore billing portal.')],
@@ -301,7 +301,7 @@ footer a:hover{color:#fff}footer li{margin-bottom:8px;list-style:none}footer ul{
         $feat = [
           ['calendar', __('A calendar that looks great'), __('Day, week, month and one column per stylist. Hover for the full picture, drag to reschedule, works as an agenda on phones.')],
           ['link', __('Your own booking page'), __('Clients pick services, a stylist and a time on your page. Several services in one visit, no double bookings.')],
-          ['credit-card', __('Deposits and online payments'), __('Take a deposit with Stripe or PayPal into your own account. Or let clients simply pay at the salon.')],
+          ['credit-card', __('Deposits and online payments'), __('Take a deposit or the full amount with Stripe or PayPal into your own account. Or let clients simply pay at the salon.')],
           ['refresh', __('Refund rules that apply themselves'), __('Set your cancellation window and late fee once. Clients see exactly what they get back before they cancel.')],
           ['users', __('A file for every client'), __('Visit history, spend, allergies and preferences. The same phone number is always the same client.')],
           ['scissors', __('Your menu, your prices'), __('Categories, services, durations, even a different price per stylist.')],

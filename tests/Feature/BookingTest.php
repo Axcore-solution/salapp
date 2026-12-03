@@ -191,8 +191,9 @@ class BookingTest extends TestCase
         $this->assertSame('confirmed', $b->status);
     }
 
-    public function test_online_without_deposit_setting_falls_back_to_cash(): void
+    public function test_online_with_a_zero_deposit_falls_back_to_cash(): void
     {
+        \App\Models\SalonSettings::for($this->org)->update(['deposit_percent' => 0]);
         $a = app(Booking::class)->create($this->org, $this->data(['payment_mode' => 'online']));
         $this->assertSame('cash', $a->payment_mode);
         $this->assertSame('confirmed', $a->status);

@@ -216,7 +216,7 @@
       [T.client, '<b>' + esc(e.client) + '</b> · ' + esc(e.phone)], [T.services, esc(e.services.join(', '))], [T.staff, esc(e.staff || '-')],
       [T.when, esc(e.dateLabel) + '<br>' + esc(e.timeLabel) + ' · ' + esc(e.duration)], [T.total, esc(e.total)], [T.paid, esc(e.paid)], [T.balance, '<b>' + esc(e.balance) + '</b>'], [T.payment, esc(e.mode)]
     ];
-    if (e.deposit) rows.push([T.deposit, esc(e.deposit.amount) + ' (' + e.deposit.percent + '%) · <span class="' + (e.deposit.paid ? 'ok' : 'warn') + '">' + esc(e.deposit.label) + '</span>']);
+    if (e.deposit) rows.push([e.deposit.title || T.deposit, esc(e.deposit.amount) + ' (' + e.deposit.percent + '%) · <span class="' + (e.deposit.paid ? 'ok' : 'warn') + '">' + esc(e.deposit.label) + '</span>']);
     if (e.notes) rows.push([T.notes, esc(e.notes)]);
     return rows.map(function (r) { return '<dt>' + esc(r[0]) + '</dt><dd>' + r[1] + '</dd>'; }).join('');
   }

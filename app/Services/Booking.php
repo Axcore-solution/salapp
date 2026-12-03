@@ -9,6 +9,7 @@ use App\Models\Client;
 use App\Models\SalonSettings;
 use App\Models\Service;
 use App\Models\Staff;
+use App\Support\PaymentOptions;
 use App\Support\SalonTime;
 use Axcore\CoreSaas\Models\Organization;
 use Axcore\CoreSaas\Support\Locales;
@@ -24,7 +25,7 @@ class Booking
      * re-checked under that lock, so two people can never take the same time with the same person.
      *
      * $data: service_ids[], staff_id ('any'|id), date (Y-m-d, salon-local) + time (H:i) OR starts_at_utc, name, phone, email?, notes?,
-     *        payment_mode (cash|online), locale?
+     *        payment_mode (cash|online), online_kind? (deposit|full, online only; default deposit), locale?
      * $source: 'online' enforces opening hours, lead time and max days; 'reception' only refuses double booking.
      *
      * @throws RuntimeException with a user-readable message
@@ -47,12 +48,21 @@ class Booking
         $online = $source === 'online';
         $choice = $data['staff_id'] ?? 'any';
         $mode = ($data['payment_mode'] ?? 'cash') === 'online' ? 'online' : 'cash';
+        $kind = ($data['online_kind'] ?? 'deposit') === 'full' ? 'full' : 'deposit';
+        if ($online && $mode === 'online') {
+            // Public bookings can only use what the salon allows; the amount is never taken from the request.
+            $kind = match ($settings->online_options) {
+                'full_only' => 'full',
+                'deposit_only' => 'deposit',
+                default => $kind,
+            };
+        }
 
         if ($online && ! $availability->withinRules($start)) {
             throw new RuntimeException(__('That time is no longer available. Please choose another slot.'));
         }
 
-        return DB::transaction(function () use ($org, $settings, $services, $data, $start, $end, $availability, $online, $choice, $mode, $source) {
+        return DB::transaction(function () use ($org, $settings, $services, $data, $start, $end, $availability, $online, $choice, $mode, $kind, $source) {
             // Lock in a stable order (id) so concurrent bookings cannot deadlock.
             $candidates = $online ? $availability->eligibleStaff($services, $choice)
                 : Staff::withoutGlobalScopes()->with(['services', 'timeOff'])->where('organization_id', $org->id)->where('active', true)->when($choice !== 'any', fn ($q) => $q->whereKey((int) $choice))->orderBy('id')->get();
@@ -73,7 +83,7 @@ class Booking
             $total = (int) $services->sum(fn (Service $s) => $staff->priceFor($s));
             $deposit = 0;
             if ($mode === 'online') {
-                $deposit = (int) round($total * $settings->deposit_percent / 100);
+                $deposit = PaymentOptions::amountDue($kind, $total, (int) $settings->deposit_percent);
                 if ($deposit <= 0) {
                     $mode = 'cash';
                 }

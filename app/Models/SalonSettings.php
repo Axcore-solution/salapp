@@ -14,8 +14,8 @@ class SalonSettings extends Model
     protected $table = 'salon_settings';
 
     protected $fillable = [
-        'organization_id', 'timezone', 'slot_step', 'lead_hours', 'max_days', 'buffer_minutes', 'deposit_percent', 'public_enabled',
-        'refunds_enabled', 'refund_window_hours', 'late_cancel_fee_type', 'late_cancel_fee_value', 'no_show_keeps_deposit', 'refund_policy_text', 'notify_email',
+        'organization_id', 'timezone', 'slot_step', 'lead_hours', 'max_days', 'buffer_minutes', 'deposit_percent', 'payment_methods', 'online_options', 'public_enabled',
+        'refunds_enabled', 'refund_window_hours', 'late_cancel_fee_type', 'late_cancel_fee_value', 'late_cancel_fee_basis', 'no_show_keeps_deposit', 'refund_policy_text', 'notify_email',
     ];
 
     protected $casts = [
@@ -29,9 +29,9 @@ class SalonSettings extends Model
     public static function defaults(): array
     {
         return [
-            'timezone' => 'UTC', 'slot_step' => 15, 'lead_hours' => 2, 'max_days' => 60, 'buffer_minutes' => 0, 'deposit_percent' => 0,
+            'timezone' => 'UTC', 'slot_step' => 15, 'lead_hours' => 2, 'max_days' => 60, 'buffer_minutes' => 0, 'deposit_percent' => 30, 'payment_methods' => 'both', 'online_options' => 'deposit_only',
             'public_enabled' => true, 'refunds_enabled' => true, 'refund_window_hours' => 24, 'late_cancel_fee_type' => 'none',
-            'late_cancel_fee_value' => 0, 'no_show_keeps_deposit' => true,
+            'late_cancel_fee_value' => 0, 'late_cancel_fee_basis' => 'total', 'no_show_keeps_deposit' => true,
         ];
     }
 

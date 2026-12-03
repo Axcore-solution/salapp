@@ -88,9 +88,9 @@ class OnlinePaymentTest extends TestCase
         $this->assertSame(900, $a->onlinePaidCents());
     }
 
-    public function test_full_payment_when_deposit_is_100_percent(): void
+    public function test_full_payment_option_records_a_full_payment_with_no_balance(): void
     {
-        SalonSettings::for($this->org)->update(['deposit_percent' => 100]);
+        SalonSettings::for($this->org)->update(['online_options' => 'full_only']);
         $this->book();
         $a = Appointment::withoutGlobalScopes()->firstOrFail();
         $this->payDeposit($a);
@@ -273,15 +273,15 @@ class OnlinePaymentTest extends TestCase
     {
         \Axcore\CoreSaas\Models\PaymentGateway::withoutGlobalScopes()->delete();
         $this->get('/s/'.$this->org->slug)->assertOk()->assertDontSee('Pay online');
-        $this->book()->assertSessionHasErrors('payment_mode');
+        $this->book()->assertSessionHasErrors('payment_choice');
         $this->assertSame(0, Appointment::withoutGlobalScopes()->count());
     }
 
     public function test_pkr_salon_is_cash_only(): void
     {
         $this->org->update(['currency' => 'PKR']);
-        $this->get('/s/'.$this->org->slug)->assertOk()->assertDontSee('Pay online')->assertSee('pay at the salon', false);
-        $this->book()->assertSessionHasErrors('payment_mode');
+        $this->get('/s/'.$this->org->slug)->assertOk()->assertDontSee('Pay online')->assertSee('Pay at the salon', false);
+        $this->book()->assertSessionHasErrors('payment_choice');
     }
 
     public function test_payment_return_page_sends_client_to_their_appointment(): void

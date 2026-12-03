@@ -12,12 +12,14 @@ namespace App\Support;
  *  - cancel inside the window      -> paid minus the late fee (fee never exceeds what was paid, never below 0)
  *  - no-show                       -> retained or refunded per "no_show_keeps_deposit" (refunds disabled = retained)
  *
- * The late fee: "percent" is a share of the appointment TOTAL (half-up rounded to the cent), "fixed" is a cents amount.
+ * The late fee: "percent" is a share of the appointment TOTAL (feeBasis "total") or of the amount actually PAID (feeBasis "paid"),
+ * half-up rounded to the cent; "fixed" is a cents amount and ignores the basis.
  * The refund is split: the online part goes back through the gateway, the cash part is "due in person".
  */
 final class RefundPolicy
 {
     public const FEE_TYPES = ['none', 'percent', 'fixed'];
+    public const FEE_BASES = ['total', 'paid'];
 
     public function __construct(
         public readonly bool $enabled = true,
@@ -25,19 +27,22 @@ final class RefundPolicy
         public readonly string $feeType = 'none',
         public readonly int $feeValue = 0,
         public readonly bool $noShowKeeps = true,
+        public readonly string $feeBasis = 'total',
     ) {
     }
 
     public static function fromSettings(object $s): self
     {
-        return new self((bool) $s->refunds_enabled, (int) $s->refund_window_hours, (string) $s->late_cancel_fee_type, (int) $s->late_cancel_fee_value, (bool) $s->no_show_keeps_deposit);
+        return new self((bool) $s->refunds_enabled, (int) $s->refund_window_hours, (string) $s->late_cancel_fee_type, (int) $s->late_cancel_fee_value, (bool) $s->no_show_keeps_deposit, ($s->late_cancel_fee_basis ?? 'total') === 'paid' ? 'paid' : 'total');
     }
 
     /** Fee for a late cancellation before the cap against the amount paid. */
-    public function fee(int $totalCents): int
+    public function fee(int $totalCents, ?int $paidCents = null): int
     {
+        $base = $this->feeBasis === 'paid' ? max(0, (int) $paidCents) : max(0, $totalCents);
+
         return match ($this->feeType) {
-            'percent' => intdiv(max(0, $totalCents) * min(100, max(0, $this->feeValue)) * 2 + 100, 200),
+            'percent' => intdiv($base * min(100, max(0, $this->feeValue)) * 2 + 100, 200),
             'fixed' => max(0, $this->feeValue),
             default => 0,
         };
@@ -45,7 +50,7 @@ final class RefundPolicy
 
     /**
      * @param  string  $actor  client | salon | no_show
-     * @return array{refundable_cents:int,retained_cents:int,online_refund_cents:int,cash_due_cents:int,reason:string,within_window:bool,fee_cents:int}
+     * @return array{refundable_cents:int,retained_cents:int,online_refund_cents:int,cash_due_cents:int,reason:string,within_window:bool,fee_cents:int,fee_percent:int,fee_basis:string}
      */
     public function evaluate(int $startsAtTs, int $totalCents, int $paidCents, int $onlinePaidCents, int $cancelAtTs, string $actor = 'client'): array
     {
@@ -66,6 +71,8 @@ final class RefundPolicy
                 'reason' => $reason,
                 'within_window' => ! $inTime,
                 'fee_cents' => $fee,
+                'fee_percent' => $this->feeType === 'percent' && $fee > 0 ? min(100, max(0, $this->feeValue)) : 0,
+                'fee_basis' => $this->feeBasis,
             ];
         };
 
@@ -89,7 +96,7 @@ final class RefundPolicy
             return $pack($paid, 'free_cancellation');
         }
 
-        $fee = min($paid, $this->fee($totalCents));
+        $fee = min($paid, $this->fee($totalCents, $paid));
         $reason = $fee <= 0 ? 'free_cancellation' : ($fee >= $paid ? 'late_fee_all' : 'late_fee');
 
         return $pack($paid - $fee, $reason, $fee);
@@ -103,7 +110,11 @@ final class RefundPolicy
             'salon_cancelled' => __('The salon cancelled, so everything paid is refunded: :amount.', ['amount' => $money($r['refundable_cents'])]),
             'refunds_disabled' => __('This salon does not offer refunds. :amount is kept.', ['amount' => $money($r['retained_cents'])]),
             'free_cancellation' => __('Free cancellation: you are refunded :amount.', ['amount' => $money($r['refundable_cents'])]),
-            'late_fee' => __('Late cancellation: a fee of :fee is kept and you are refunded :amount.', ['fee' => $money($r['retained_cents']), 'amount' => $money($r['refundable_cents'])]),
+            'late_fee' => ($r['fee_percent'] ?? 0) > 0
+                ? (($r['fee_basis'] ?? 'total') === 'paid'
+                    ? __('Late cancellation: a fee of :fee (:pct% of the amount you paid) is kept and you are refunded :amount.', ['fee' => $money($r['retained_cents']), 'pct' => $r['fee_percent'], 'amount' => $money($r['refundable_cents'])])
+                    : __('Late cancellation: a fee of :fee (:pct% of the appointment total) is kept and you are refunded :amount.', ['fee' => $money($r['retained_cents']), 'pct' => $r['fee_percent'], 'amount' => $money($r['refundable_cents'])]))
+                : __('Late cancellation: a fee of :fee is kept and you are refunded :amount.', ['fee' => $money($r['retained_cents']), 'amount' => $money($r['refundable_cents'])]),
             'late_fee_all' => __('Late cancellation: the amount paid (:amount) is kept as a fee.', ['amount' => $money($r['retained_cents'])]),
             'no_show_kept' => __('No-show: the amount paid (:amount) is kept.', ['amount' => $money($r['retained_cents'])]),
             'no_show_refunded' => __('No-show: the amount paid is refunded: :amount.', ['amount' => $money($r['refundable_cents'])]),

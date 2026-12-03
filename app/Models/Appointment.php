@@ -138,6 +138,12 @@ class Appointment extends Model
         return $this->deposit_cents > 0 ? min($this->deposit_cents, max(0, $this->paidCents())) : 0;
     }
 
+    /** Paid online in one go: the amount due online is the whole total (no balance left for the salon). */
+    public function isFullOnline(): bool
+    {
+        return $this->payment_mode === 'online' && $this->deposit_cents > 0 && $this->total_cents > 0 && $this->deposit_cents >= $this->total_cents;
+    }
+
     public function depositPercent(): int
     {
         return $this->total_cents > 0 && $this->deposit_cents > 0 ? (int) round($this->deposit_cents * 100 / $this->total_cents) : 0;

@@ -8,9 +8,12 @@
   $sym = \App\Support\Fmt::symbol();
   $feeType = old('late_cancel_fee_type', $settings->late_cancel_fee_type);
   $curTz = old('timezone', $settings->timezone);
+  $feeBasis = old('late_cancel_fee_basis', $settings->late_cancel_fee_basis ?: 'total');
+  $payMethods = old('payment_methods', $settings->payment_methods ?: 'both');
+  $payOptions = old('online_options', $settings->online_options ?: 'deposit_only');
 @endphp
 <div class="page-head" data-animate>
-  <div><h1>{{ __('Salon settings') }}</h1><p>{{ __('Profile, booking rules, deposits and your cancellation policy.') }}</p></div>
+  <div><h1>{{ __('Salon settings') }}</h1><p>{{ __('Profile, booking rules, payments and your cancellation policy.') }}</p></div>
   <div class="page-actions"><a class="btn btn-secondary" href="{{ route('salon.public', $organization->slug) }}" target="_blank" rel="noopener"><x-icon name="external" :size="16" /> {{ __('View booking page') }}</a></div>
 </div>
 
@@ -68,13 +71,27 @@
   </div>
 
   <div class="form-section" id="payments">
-    <h3>{{ __('Payments and deposit') }}</h3>
-    <p>{{ __('Clients always can choose to pay at the salon. When you connect Stripe or PayPal they can also pay a deposit online.') }}</p>
+    <h3>{{ __('Payments') }}</h3>
+    <p>{{ __('Choose how clients can pay when they book online. Connect Stripe or PayPal below to take online payments.') }}</p>
     @unless ($onlineCurrency)
       <div class="callout warn" style="margin-bottom:14px"><x-icon name="info" :size="18" /><div>{{ __('Online payments support USD, EUR and GBP. With :currency your clients pay at the salon only.', ['currency' => $organization->currency]) }}</div></div>
     @endunless
+    @if ($onlineCurrency && ! $gatewayReady)
+      <div class="callout warn" id="no-gateway-warning" data-online-only {{ $payMethods === 'cash_only' ? 'hidden' : '' }} style="margin-bottom:14px"><x-icon name="info" :size="18" /><div>{{ __('Online payment is selected, but no payment provider is connected yet. Until you connect Stripe or PayPal below, your booking page only offers pay at the salon.') }}</div></div>
+    @elseif (! $onlineCurrency)
+      <div class="callout warn" id="no-gateway-warning" data-online-only {{ $payMethods === 'cash_only' ? 'hidden' : '' }} style="margin-bottom:14px"><x-icon name="info" :size="18" /><div>{{ __('Online payment is selected, but it is not available for :currency. Your booking page only offers pay at the salon.', ['currency' => $organization->currency]) }}</div></div>
+    @endif
     <div class="fields">
-      <div class="field @error('deposit_percent') has-error @enderror"><label class="label" for="deposit_percent">{{ __('Deposit for online payment (%)') }}</label><input class="input" id="deposit_percent" type="number" min="0" max="100" name="deposit_percent" value="{{ old('deposit_percent', $settings->deposit_percent) }}"><span class="help">{{ __('0 = no online payment. 100 = pay everything online. Pay at the salon never needs a deposit.') }}</span>@error('deposit_percent')<span class="error">{{ $message }}</span>@enderror</div>
+      <div class="field full @error('payment_methods') has-error @enderror"><span class="label">{{ __('Accepted payment methods') }}</span>
+        <label class="check"><input type="radio" name="payment_methods" value="cash_only" @checked($payMethods === 'cash_only')> {{ __('Pay at the salon only') }}</label>
+        <label class="check"><input type="radio" name="payment_methods" value="online_only" @checked($payMethods === 'online_only')> {{ __('Online payment only') }}</label>
+        <label class="check"><input type="radio" name="payment_methods" value="both" @checked($payMethods === 'both')> {{ __('Both: the client chooses') }}</label>
+        <span class="help">{{ __('Pay at the salon never needs a deposit.') }}</span>@error('payment_methods')<span class="error">{{ $message }}</span>@enderror</div>
+      <div class="field full" data-online-only @error('online_options') has-error @enderror><span class="label">{{ __('Online payment options') }}</span>
+        <label class="check"><input type="radio" name="online_options" value="deposit_only" @checked($payOptions === 'deposit_only')> {{ __('Deposit only') }}</label>
+        <label class="check"><input type="radio" name="online_options" value="full_only" @checked($payOptions === 'full_only')> {{ __('Full payment only') }}</label>
+        <label class="check"><input type="radio" name="online_options" value="deposit_or_full" @checked($payOptions === 'deposit_or_full')> {{ __('Client chooses: deposit or full payment') }}</label>@error('online_options')<span class="error">{{ $message }}</span>@enderror</div>
+      <div class="field @error('deposit_percent') has-error @enderror" data-online-only data-deposit-field><label class="label" for="deposit_percent">{{ __('Deposit (% of the total)') }}</label><input class="input" id="deposit_percent" type="number" min="1" max="99" name="deposit_percent" value="{{ old('deposit_percent', $settings->deposit_percent) }}"><span class="help">{{ __('From 1 to 99. The client pays this share online and the rest at the salon.') }}</span>@error('deposit_percent')<span class="error">{{ $message }}</span>@enderror</div>
     </div>
   </div>
 
@@ -85,8 +102,12 @@
       <div class="field full"><label class="check"><input type="checkbox" name="refunds_enabled" value="1" {{ old('refunds_enabled', $settings->refunds_enabled) ? 'checked' : '' }}> {{ __('Offer refunds on cancellations') }}</label></div>
       <div class="field @error('refund_window_hours') has-error @enderror"><label class="label" for="refund_window_hours">{{ __('Free cancellation until (hours before)') }}</label><input class="input" id="refund_window_hours" type="number" min="0" max="2160" name="refund_window_hours" value="{{ old('refund_window_hours', $settings->refund_window_hours) }}"><span class="help">{{ __('Cancelling at least this long before the start refunds everything paid.') }}</span></div>
       <div class="field"><label class="label" for="late_cancel_fee_type">{{ __('Fee for later cancellations') }}</label>
-        <select class="select" id="late_cancel_fee_type" name="late_cancel_fee_type"><option value="none" @selected($feeType === 'none')>{{ __('No fee (refund everything)') }}</option><option value="percent" @selected($feeType === 'percent')>{{ __('Percentage of the total') }}</option><option value="fixed" @selected($feeType === 'fixed')>{{ __('Fixed amount') }}</option></select></div>
-      <div class="field" data-fee="percent" {{ $feeType === 'percent' ? '' : 'hidden' }}><label class="label" for="late_cancel_fee_percent">{{ __('Fee (% of the total price)') }}</label><input class="input" id="late_cancel_fee_percent" type="number" min="0" max="100" name="late_cancel_fee_percent" value="{{ old('late_cancel_fee_percent', $settings->late_cancel_fee_type === 'percent' ? $settings->late_cancel_fee_value : 0) }}"></div>
+        <select class="select" id="late_cancel_fee_type" name="late_cancel_fee_type"><option value="none" @selected($feeType === 'none')>{{ __('No fee (refund everything)') }}</option><option value="percent" @selected($feeType === 'percent')>{{ __('Percentage') }}</option><option value="fixed" @selected($feeType === 'fixed')>{{ __('Fixed amount') }}</option></select></div>
+      <div class="field" data-fee="percent" {{ $feeType === 'percent' ? '' : 'hidden' }}><label class="label" for="late_cancel_fee_percent">{{ __('Fee (percent)') }}</label><input class="input" id="late_cancel_fee_percent" type="number" min="0" max="100" name="late_cancel_fee_percent" value="{{ old('late_cancel_fee_percent', $settings->late_cancel_fee_type === 'percent' ? $settings->late_cancel_fee_value : 0) }}"></div>
+      <div class="field full" data-fee="percent" {{ $feeType === 'percent' ? '' : 'hidden' }}><span class="label">{{ __('Charge the late-cancel percentage on:') }}</span>
+        <label class="check"><input type="radio" name="late_cancel_fee_basis" value="total" @checked($feeBasis === 'total')> {{ __('The appointment total') }}</label>
+        <label class="check"><input type="radio" name="late_cancel_fee_basis" value="paid" @checked($feeBasis === 'paid')> {{ __('The amount paid') }}</label>
+        <span class="help">{{ __('Either way the fee is deducted from what the client paid and never exceeds it.') }}</span></div>
       <div class="field" data-fee="fixed" {{ $feeType === 'fixed' ? '' : 'hidden' }}><label class="label" for="late_cancel_fee_amount">{{ __('Fee (fixed amount)') }}</label><div class="input-group"><span class="lead">{{ $sym }}</span><input class="input" id="late_cancel_fee_amount" type="number" step="{{ $step }}" min="0" name="late_cancel_fee_amount" value="{{ old('late_cancel_fee_amount', $settings->late_cancel_fee_type === 'fixed' ? \App\Support\Fmt::raw($settings->late_cancel_fee_value / 100) : '') }}"></div><span class="help">{{ __('The fee is deducted from what the client paid, never more than that.') }}</span></div>
       <div class="field full"><label class="check"><input type="checkbox" name="no_show_keeps_deposit" value="1" {{ old('no_show_keeps_deposit', $settings->no_show_keeps_deposit) ? 'checked' : '' }}> {{ __('Keep the deposit when a client does not show up') }}</label></div>
       <div class="field full"><label class="label" for="refund_policy_text">{{ __('Policy text shown to clients') }}</label><textarea class="textarea" id="refund_policy_text" name="refund_policy_text" rows="3" maxlength="1500" placeholder="{{ __('For example: Free cancellation up to 24 hours before your appointment.') }}">{{ old('refund_policy_text', $settings->refund_policy_text) }}</textarea></div>
@@ -105,5 +126,6 @@
 </section>
 @endsection
 @push('scripts')
+<script>(function(){function pay(){var m=document.querySelector('input[name=payment_methods]:checked'),o=document.querySelector('input[name=online_options]:checked');var online=m&&m.value!=='cash_only';document.querySelectorAll('[data-online-only]').forEach(function(e){e.hidden=!online});var f=document.querySelector('[data-deposit-field]');if(f)f.hidden=!(online&&o&&o.value!=='full_only')}document.querySelectorAll('input[name=payment_methods],input[name=online_options]').forEach(function(i){i.addEventListener('change',pay)});pay();})();</script>
 <script>(function(){var s=document.getElementById('late_cancel_fee_type');if(!s)return;function u(){document.querySelectorAll('[data-fee]').forEach(function(e){e.hidden=e.dataset.fee!==s.value})}s.addEventListener('change',u);u();})();</script>
 @endpush
