@@ -118,6 +118,7 @@
       var a = weekStart(d), b = addDays(a, 6);
       try { return new Intl.DateTimeFormat(loc, { timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric' }).formatRange(utc(a), utc(b)); } catch (e) { return fmt(a, { month: 'short', day: 'numeric' }) + ' - ' + fmt(b, { month: 'short', day: 'numeric', year: 'numeric' }); }
     }
+    if (window.innerWidth < 1024) return fmt(d, { weekday: 'short', month: 'short', day: 'numeric' });
     return fmt(d, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
   }
 
@@ -171,7 +172,7 @@
     if (byStaff) {
       if (!staffList.length) { stage.innerHTML = '<div class="empty"><h3>' + esc(T.none) + '</h3></div>'; return; }
       staffList.forEach(function (s) {
-        head += '<div class="cal-colhead"><span class="dot" style="background:' + esc(tune(s.color)) + '"></span><b>' + esc(s.name) + '</b>' + (s.title ? '<small>' + esc(s.title) + '</small>' : '') + '</div>';
+        head += '<div class="cal-colhead" title="' + esc(s.name) + '"><span class="dot" style="background:' + esc(tune(s.color)) + '"></span><b>' + esc(s.name) + '</b>' + (s.title ? '<small>' + esc(s.title) + '</small>' : '') + '</div>';
         body += colHtml({ date: state.date, staffId: s.id, events: evs.filter(function (e) { return e.staff_id === s.id && e.date === state.date; }), staffOne: s, lo: lo, hi: hi, staffList: [s] });
       });
     } else {
@@ -182,7 +183,7 @@
       });
     }
     var n = byStaff ? staffList.length : dates.length;
-    stage.innerHTML = '<div class="cal-scroll"><div class="cal-grid" style="--n:' + n + ';--hh:' + HH + 'px"><div class="cal-head">' + head + '</div><div class="cal-body"><div class="cal-gutter">' + gutter + '</div>' + body + '</div></div></div>';
+    stage.innerHTML = '<div class="cal-scroll"><div class="cal-grid cal-grid-' + (byStaff ? 'staff' : (state.view === 'week' ? 'week' : 'day')) + '" style="--n:' + n + ';--hh:' + HH + 'px"><div class="cal-head">' + head + '</div><div class="cal-body"><div class="cal-gutter">' + gutter + '</div>' + body + '</div></div></div>';
     var sc = $('.cal-scroll', stage); sc.dataset.hh = HH; var first = $('.cal-ev', stage);
     if (!stage.dataset.scrolled || stage.dataset.scrolled !== state.view + state.date) { stage.dataset.scrolled = state.view + state.date; var target = first ? parseFloat(first.style.top) - 40 : (9 * 60 - lo) / 60 * HH - 20; sc.scrollTop = Math.max(0, target); }
     tickNow();
@@ -249,13 +250,15 @@
   function moveHtml(e) {
     if (!CFG.canDrag || !e.draggable) return '';
     var opts = state.data.staff.map(function (s) { return '<option value="' + s.id + '"' + (s.id === e.staff_id ? ' selected' : '') + '>' + esc(s.name) + '</option>'; }).join('');
-    return '<button type="button" class="btn btn-secondary btn-block" data-move-open>' + esc(I.move || 'Move') + '</button>' +
+    return '<button type="button" class="btn btn-secondary btn-block cal-move-open" data-move-open>' + MOVE_ICON + esc(I.moveBooking || I.move || 'Move') + '</button>' +
       '<form class="cal-move" data-move-form data-id="' + esc(e.id) + '" hidden>' +
       '<label class="field"><span class="label">' + esc(I.date || 'Date') + '</span><input class="input" type="date" name="date" value="' + esc(e.date) + '" required></label>' +
       '<label class="field"><span class="label">' + esc(I.time || 'Time') + '</span><input class="input" type="time" name="time" step="' + (CFG.step * 60) + '" value="' + esc(e.start.slice(11, 16)) + '" required></label>' +
       '<label class="field"><span class="label">' + esc(T.staff || 'Staff') + '</span><select class="select" name="staff_id">' + opts + '</select></label>' +
       '<div class="cal-move-b"><button type="button" class="btn btn-secondary" data-move-cancel>' + esc(I.cancel || 'Cancel') + '</button><button type="submit" class="btn btn-primary">' + esc(I.save || 'Save') + '</button></div></form>';
   }
+  var MOVE_ICON = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l-3 3 3 3"/><path d="M9 5l3-3 3 3"/><path d="M15 19l-3 3-3-3"/><path d="M19 9l3 3-3 3"/><path d="M2 12h20"/><path d="M12 2v20"/></svg>';
+  var X_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
   function reschedule(id, date, time, staffId) {
     var body = new URLSearchParams({ date: date, time: time, staff_id: staffId });
     return fetch(CFG.rescheduleUrl.replace('__ID__', id), { method: 'POST', credentials: 'same-origin', headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json', 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString() })
@@ -278,7 +281,7 @@
   function openDrawer(e) {
     hideTip(); lastFocus = document.activeElement;
     if (!drawer) { drawer = document.createElement('div'); drawer.className = 'cal-drawer-wrap'; document.body.appendChild(drawer); }
-    drawer.innerHTML = '<div class="cal-drawer-bg" data-close></div><aside class="cal-drawer" role="dialog" aria-modal="true" aria-label="' + esc(e.client) + '"><div class="cal-drawer-h"><div><h3>' + esc(e.client) + '</h3><span class="badge plain badge-' + esc(e.tone) + '">' + esc(e.statusLabel) + '</span></div><button type="button" class="btn btn-ghost btn-icon" data-close aria-label="' + esc(window.I18N ? I18N.close : 'Close') + '">&times;</button></div><dl class="cal-dl">' + detailRows(e) + '</dl><div class="cal-drawer-f">' + moveHtml(e) + '<a class="btn btn-primary btn-block" href="' + esc(e.url) + '">' + esc(T.open) + '</a></div></aside>';
+    drawer.innerHTML = '<div class="cal-drawer-bg" data-close></div><aside class="cal-drawer" role="dialog" aria-modal="true" aria-label="' + esc(e.client) + '"><div class="cal-drawer-h"><div><h3>' + esc(e.client) + '</h3><span class="badge plain badge-' + esc(e.tone) + '">' + esc(e.statusLabel) + '</span></div><button type="button" class="btn btn-ghost btn-icon" data-close aria-label="' + esc(window.I18N ? I18N.close : 'Close') + '">' + X_ICON + '</button></div><div class="cal-drawer-grab" aria-hidden="true"></div><dl class="cal-dl">' + detailRows(e) + '</dl><div class="cal-drawer-f">' + moveHtml(e) + '<a class="btn btn-primary btn-block" href="' + esc(e.url) + '">' + esc(T.open) + '</a></div></aside>';
     drawer.hidden = false; requestAnimationFrame(function () { drawer.classList.add('open'); var b = $('[data-close].btn', drawer); if (b) b.focus(); });
   }
   function closeDrawer() { if (!drawer || drawer.hidden) return; drawer.classList.remove('open'); setTimeout(function () { drawer.hidden = true; }, 180); if (lastFocus && lastFocus.focus) lastFocus.focus(); }
@@ -376,7 +379,16 @@
   var fs = $('#cal-f-staff'); if (fs) fs.addEventListener('change', function () { state.staff = fs.value; render(); });
   $('#cal-f-status').addEventListener('change', function (e) { state.status = e.target.value; render(); });
   $('#cal-f-color').addEventListener('change', function (e) { state.colorBy = e.target.value; render(); });
-  var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { var was = root.dataset.mobile; var now = isMobile() ? '1' : '0'; if (was !== now) { root.dataset.mobile = now; load(); } }, 150); });
+  /* filters: inline on tablet/desktop, a bottom sheet on phones */
+  var fbtn = $('#cal-filter-btn'), fbg = $('.cal-sheet-bg');
+  function sheet(open) { root.classList.toggle('filters-open', open); if (fbg) fbg.hidden = !open; if (fbtn) fbtn.setAttribute('aria-expanded', open ? 'true' : 'false'); document.body.classList.toggle('cal-sheet-lock', open); if (!open && fbtn && fbtn.offsetParent) fbtn.focus(); }
+  if (fbtn) fbtn.addEventListener('click', function () { sheet(!root.classList.contains('filters-open')); });
+  $$('[data-filters-close]').forEach(function (b) { b.addEventListener('click', function () { sheet(false); }); });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && root.classList.contains('filters-open')) sheet(false); });
+  function filterDot() { var dot = $('.cal-filter-dot'); if (dot) dot.hidden = !(state.staff || state.status || state.colorBy !== 'staff'); }
+  $$('#cal-filters select').forEach(function (s) { s.addEventListener('change', filterDot); });
+  var dj = $('#cal-date'); if (dj) dj.addEventListener('click', function () { try { if (dj.showPicker) dj.showPicker(); } catch (e) {} });
+  var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { var was = root.dataset.mobile; var now = isMobile() ? '1' : '0'; if (was !== now) { root.dataset.mobile = now; load(); } else $('#cal-title').textContent = title(); }, 150); });
   root.dataset.mobile = isMobile() ? '1' : '0';
   load();
 })();

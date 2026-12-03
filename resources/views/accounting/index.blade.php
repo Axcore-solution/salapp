@@ -12,7 +12,7 @@
 
 <div style="margin-bottom:16px" data-animate>@include('accounting.partials.period-tabs')</div>
 
-<div class="grid grid-4 kpis" style="margin-bottom:18px">
+<div class="kpis kpis-4">
   <x-kpi :label="__('Money in (net of refunds)')" :value="$moneyIn" :money="true" icon="trending-up" tone="green" :i="1" :hint="__(':amount refunded', ['amount' => $money($refunds)])" />
   <x-kpi :label="__('Money out')" :value="$moneyOut" :money="true" icon="trending-down" tone="red" :i="2" :hint="__('Expenses')" />
   <x-kpi :label="__('Net')" :value="$moneyIn - $moneyOut" :money="true" icon="wallet" :tone="$moneyIn - $moneyOut >= 0 ? 'teal' : 'amber'" :i="3" :hint="trans_choice('{1} 1 entry|[0,*] :count entries', $entryCount, ['count' => $entryCount])" />

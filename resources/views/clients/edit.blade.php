@@ -15,6 +15,6 @@
       <div class="field full"><label class="label" for="notes">{{ __('Notes') }}</label><textarea class="textarea" id="notes" name="notes" rows="3">{{ old('notes', $client->notes) }}</textarea></div>
     </div>
   </div>
-  <div class="form-actions"><a href="{{ route('clients.show', $client) }}" class="btn btn-secondary">{{ __('Cancel') }}</a><button class="btn btn-primary" type="submit"><x-icon name="check" :size="17" /> {{ __('Save client') }}</button></div>
+  <div class="form-actions sticky"><a href="{{ route('clients.show', $client) }}" class="btn btn-secondary">{{ __('Cancel') }}</a><button class="btn btn-primary" type="submit"><x-icon name="check" :size="17" /> {{ __('Save client') }}</button></div>
 </form>
 @endsection

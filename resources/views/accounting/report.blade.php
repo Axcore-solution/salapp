@@ -17,10 +17,10 @@
 </div>
 <div style="margin-bottom:16px" data-animate>@include('accounting.partials.period-tabs')</div>
 
-<div class="grid grid-4 kpis" style="margin-bottom:18px">
-  <x-kpi :label="__('Income')" :value="$income" :money="true" icon="trending-up" tone="green" :i="1" />
-  <x-kpi :label="__('Expenses')" :value="$expenses" :money="true" icon="trending-down" tone="red" :i="2" />
-  <x-kpi :label="__('Net profit')" :value="$net" :money="true" icon="wallet" :tone="$net >= 0 ? 'teal' : 'amber'" :i="3" />
+<div class="kpis kpis-4">
+  <x-kpi :label="__('Income')" :value="$income" :money="true" icon="trending-up" tone="green" :i="1" :hint="$period->label()" />
+  <x-kpi :label="__('Expenses')" :value="$expenses" :money="true" icon="trending-down" tone="red" :i="2" :hint="$period->label()" />
+  <x-kpi :label="__('Net profit')" :value="$net" :money="true" icon="wallet" :tone="$net >= 0 ? 'teal' : 'amber'" :i="3" :hint="__('Income minus expenses')" />
   <x-kpi :label="__('Margin')" :value="$margin" :suffix="$pctSuffix" :decimals="1" icon="chart" tone="indigo" :i="4" :hint="__('Net profit as a share of income')" />
 </div>
 

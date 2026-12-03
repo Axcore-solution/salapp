@@ -132,7 +132,7 @@ body{overflow-wrap:break-word;hyphens:auto}
 .ticks span:before{content:"\2713";color:#e9a58a;font-weight:700;margin-right:7px}
 @media (min-width:980px){.hero{padding:84px 0 110px}.hero-grid{grid-template-columns:1.02fr 1fr}}
 /* phone mock */
-.stage{position:relative;display:flex;justify-content:center;perspective:1200px}
+.stage{position:relative;display:flex;justify-content:center;perspective:1200px;padding-bottom:40px}
 .phone{width:min(330px,100%);background:#fff;border-radius:30px;padding:10px;box-shadow:0 40px 80px -30px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.1);transform:rotateY(-8deg) rotateX(3deg);animation:tilt 8s ease-in-out infinite}
 @keyframes tilt{0%,100%{transform:rotateY(-8deg) rotateX(3deg) translateY(0)}50%{transform:rotateY(-4deg) rotateX(1deg) translateY(-8px)}}
 .scr{background:var(--bg);border-radius:22px;overflow:hidden;color:var(--ink)}
@@ -157,10 +157,10 @@ body{overflow-wrap:break-word;hyphens:auto}
 .toast{position:absolute;display:flex;gap:10px;align-items:center;background:#fff;color:var(--ink);padding:10px 13px;border-radius:14px;box-shadow:0 18px 40px -16px rgba(0,0,0,.55);font-size:12px;line-height:1.35;animation:bob 6s ease-in-out infinite}
 .toast b{display:block;font-weight:600;font-size:12.5px}.toast small{color:var(--ink-5)}
 .toast .ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none}
-.t1{left:-26px;bottom:-14px}.t1 .ic{background:var(--teal-50);color:var(--teal)}
+.t1{left:-34px;bottom:-50px}.t1 .ic{background:var(--teal-50);color:var(--teal)}
 .t2{right:-18px;top:-12px;animation-delay:-3s}.t2 .ic{background:var(--blue-50);color:var(--blue)}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
-@media (max-width:520px){.t1{left:-4px;bottom:-26px}.t2{right:-4px;top:-22px}.toast{font-size:11px;padding:8px 10px}.stage{padding:26px 0 34px}}
+@media (max-width:520px){.t1{left:-4px;bottom:-46px}.t2{right:-4px;top:-22px}.toast{font-size:11px;padding:8px 10px}.stage{padding:26px 0 52px}}
 /* sections */
 section{padding:78px 0}
 .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--teal)}

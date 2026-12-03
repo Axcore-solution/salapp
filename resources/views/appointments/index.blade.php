@@ -10,7 +10,7 @@
   <div><h1>{{ __('Appointments') }}</h1><p>{{ __('Every booking, with its payment status.') }}</p></div>
   <div class="page-actions">
     @if ($front)<x-export-menu dataset="appointments" :params="['period' => 'this_month']" />@endif
-    <a href="{{ route('appointments.create') }}" class="btn btn-primary"><x-icon name="plus" :size="17" /> {{ __('New booking') }}</a>
+    <a href="{{ route('appointments.create') }}" class="btn btn-primary hide-phone"><x-icon name="plus" :size="17" /> {{ __('New booking') }}</a>
   </div>
 </div>
 
@@ -21,15 +21,15 @@
         <a href="{{ $f(['range' => $k]) }}" class="{{ $range === $k ? 'active' : '' }}" @if ($range === $k) aria-current="true" @endif>{{ $label }}</a>
       @endforeach
     </div>
-    <form method="GET" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <form method="GET" class="filter-form" role="search">
       <input type="hidden" name="range" value="{{ $range }}">
-      <input class="input" style="height:36px;width:200px" type="search" name="q" value="{{ $q }}" placeholder="{{ __('Name, phone or email') }}" aria-label="{{ __('Search') }}">
-      <select class="select" name="status" style="height:36px;min-width:150px" data-autosubmit aria-label="{{ __('Status') }}">
+      <input class="input" style="width:220px" type="search" name="q" value="{{ $q }}" placeholder="{{ __('Name, phone or email') }}" aria-label="{{ __('Search') }}">
+      <select class="select" name="status" style="min-width:150px" data-autosubmit aria-label="{{ __('Status') }}">
         <option value="">{{ __('All statuses') }}</option>
         @foreach (\App\Models\Appointment::statusLabels() as $k => $label)<option value="{{ $k }}" @selected($status === $k)>{{ $label }}</option>@endforeach
       </select>
       @if ($staffList->count())
-        <select class="select" name="staff" style="height:36px;min-width:150px" data-autosubmit aria-label="{{ __('Staff') }}">
+        <select class="select" name="staff" style="min-width:150px" data-autosubmit aria-label="{{ __('Staff') }}">
           <option value="">{{ __('All staff') }}</option>
           @foreach ($staffList as $s)<option value="{{ $s->id }}" @selected($staffId === $s->id)>{{ $s->name }}</option>@endforeach
         </select>

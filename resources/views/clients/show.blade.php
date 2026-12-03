@@ -11,11 +11,11 @@
   </div>
 </div>
 
-<div class="grid grid-4 kpis" style="margin-bottom:18px">
-  <x-kpi :label="__('Completed visits')" :value="$visits" icon="check-circle" tone="green" :i="1" />
-  <x-kpi :label="__('Total spent')" :value="$spent" :money="true" :decimals="$dec" icon="dollar" tone="indigo" :i="2" />
-  <x-kpi :label="__('No-shows')" :value="$noShows" icon="ban" tone="red" :i="3" :alert="$noShows > 1" />
-  <x-kpi :label="__('Next visit')" :value="0" icon="calendar" tone="teal" :i="4" :hint="$next ? \App\Support\Fmt::dateTime($next->localStart()) : __('Nothing booked')" />
+<div class="kpis kpis-4">
+  <x-kpi :label="__('Completed visits')" :value="$visits" icon="check-circle" tone="green" :i="1" :hint="__('Since :date', ['date' => \App\Support\Fmt::date($client->created_at)])" />
+  <x-kpi :label="__('Total spent')" :value="$spent" :money="true" :decimals="$dec" icon="dollar" tone="indigo" :i="2" :hint="__('Paid across all visits')" />
+  <x-kpi :label="__('No-shows')" :value="$noShows" icon="ban" tone="red" :i="3" :alert="$noShows > 1" :hint="$noShows > 1 ? __('Consider asking for a deposit') : __('Missed appointments')" />
+  <x-kpi :label="__('Next visit')" :display="$next ? \App\Support\Fmt::dayMonth($next->localStart()) : '-'" icon="calendar" tone="teal" :i="4" :hint="$next ? \App\Support\Fmt::time($next->localStart()).' · '.$next->staff?->name : __('Nothing booked')" :href="$next ? route('appointments.show', $next) : null" />
 </div>
 
 <div class="grid grid-main">

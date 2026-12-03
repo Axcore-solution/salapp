@@ -37,6 +37,6 @@
       <div class="callout warn"><x-icon name="alert" :size="18" /><div>{{ __('Add a staff member first, then come back to choose who performs this service.') }} <a class="card-link" href="{{ route('staff.create') }}">{{ __('Add staff') }}</a></div></div>
     @endforelse
   </div>
-  <div class="form-actions"><a href="{{ route('services.index') }}" class="btn btn-secondary">{{ __('Cancel') }}</a><button class="btn btn-primary" type="submit"><x-icon name="check" :size="17" /> {{ __('Save service') }}</button></div>
+  <div class="form-actions sticky"><a href="{{ route('services.index') }}" class="btn btn-secondary">{{ __('Cancel') }}</a><button class="btn btn-primary" type="submit"><x-icon name="check" :size="17" /> {{ __('Save service') }}</button></div>
 </form>
 @endsection

@@ -45,7 +45,7 @@
       <div class="field full"><label class="label" for="notes">{{ __('Notes') }} <span class="opt">{{ __('(optional)') }}</span></label><textarea class="textarea" id="notes" name="notes" rows="2" maxlength="500">{{ old('notes') }}</textarea></div>
     </div>
   </div>
-  <div class="form-actions"><a href="{{ route('calendar') }}" class="btn btn-secondary">{{ __('Cancel') }}</a><button class="btn btn-primary" type="submit"><x-icon name="check" :size="17" /> {{ __('Create booking') }}</button></div>
+  <div class="form-actions sticky"><a href="{{ route('calendar') }}" class="btn btn-secondary">{{ __('Cancel') }}</a><button class="btn btn-primary" type="submit"><x-icon name="check" :size="17" /> {{ __('Create booking') }}</button></div>
 </form>
 @push('scripts')
 <script>

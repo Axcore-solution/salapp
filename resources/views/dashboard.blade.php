@@ -25,35 +25,53 @@
 </section>
 
 @if ($isOwner && (! $hasServices || ! $hasStaff || ! $hasLogo))
-  <section class="card card-pad" data-animate style="--i:1;margin-bottom:18px">
-    <h3>{{ __('Get your salon ready for bookings') }}</h3>
-    <div class="grid grid-3 mt-4">
-      <a href="{{ route('services.index') }}" class="qa"><span class="icon-chip {{ $hasServices ? 'green' : '' }}"><x-icon :name="$hasServices ? 'check' : 'scissors'" :size="18" /></span>{{ __('1. Build your services menu') }}</a>
-      <a href="{{ route('staff.index') }}" class="qa"><span class="icon-chip {{ $hasStaff ? 'green' : '' }}"><x-icon :name="$hasStaff ? 'check' : 'user-check'" :size="18" /></span>{{ __('2. Add your team and their hours') }}</a>
-      <a href="{{ route('settings.edit') }}" class="qa"><span class="icon-chip {{ $hasLogo ? 'green' : '' }}"><x-icon :name="$hasLogo ? 'check' : 'image'" :size="18" /></span>{{ __('3. Add your logo and share your booking link') }}</a>
+  @php
+    $steps = [
+      [$hasServices, route('services.index'), 'scissors', __('Build your services menu')],
+      [$hasStaff, route('staff.index'), 'user-check', __('Add your team and their hours')],
+      [$hasLogo, route('settings.edit'), 'image', __('Add your logo and share your booking link')],
+    ];
+    $doneN = collect($steps)->filter(fn ($x) => $x[0])->count();
+  @endphp
+  <section class="card setup" id="setup-card" data-animate style="--i:1" aria-label="{{ __('Get your salon ready for bookings') }}">
+    <div class="setup-ring" style="--p:{{ round($doneN / 3 * 100) }}" aria-hidden="true"><b>{{ $doneN }}/3</b></div>
+    <div class="setup-main">
+      <h3>{{ __('Get your salon ready for bookings') }}</h3>
+      <p>{{ __(':done of :total steps done', ['done' => $doneN, 'total' => 3]) }}</p>
+      <div class="setup-steps">
+        @foreach ($steps as [$ok, $href, $icon, $text])
+          @if ($ok)
+            <span class="setup-step done"><span class="ic"><x-icon name="check" :size="13" :stroke="2.6" /></span>{{ $text }}</span>
+          @else
+            <a class="setup-step" href="{{ $href }}"><span class="ic"><x-icon :name="$icon" :size="13" /></span>{{ $text }}</a>
+          @endif
+        @endforeach
+      </div>
     </div>
+    <button type="button" class="btn btn-ghost btn-icon btn-sm setup-x" data-dismiss-setup aria-label="{{ __('Hide for now') }}" title="{{ __('Hide for now') }}"><x-icon name="x" :size="17" /></button>
   </section>
+  <script>(function(){try{if(localStorage.getItem('salapp-setup-hidden')==='{{ $doneN }}'){document.getElementById('setup-card').hidden=true;}}catch(e){}var b=document.querySelector('[data-dismiss-setup]');if(b)b.addEventListener('click',function(){try{localStorage.setItem('salapp-setup-hidden','{{ $doneN }}');}catch(e){}document.getElementById('setup-card').hidden=true;});})();</script>
 @endif
 
-<div class="grid grid-4 kpis" style="margin-bottom:18px">
-  <x-kpi :label="__('Bookings today')" :value="$bookingsToday" icon="calendar" tone="indigo" :i="1" :href="route('calendar')" />
-  <x-kpi :label="__('Bookings this week')" :value="$bookingsWeek" icon="list" tone="teal" :i="2" :href="route('appointments.index')" />
-  @unless ($staffOnly)
-    @if ($isOwner)
-      <x-kpi :label="__('Revenue this month')" :value="$revThis" :money="true" :decimals="$dec" icon="dollar" tone="green" :i="3" :delta="$revDelta" :href="route('accounting.index')" />
-    @else
-      <x-kpi :label="__('Outstanding balances')" :value="$outstanding" :money="true" :decimals="$dec" icon="hourglass" tone="amber" :i="3" />
-    @endif
-    <x-kpi :label="__('Deposits held')" :value="$held" :money="true" :decimals="$dec" icon="wallet" tone="indigo" :i="4" :hint="__('Paid for upcoming appointments')" />
-  @endunless
+@php
+  $tiles = [];
+  $tiles[] = ['label' => __('Bookings today'), 'value' => $bookingsToday, 'icon' => 'calendar', 'tone' => 'indigo', 'href' => route('calendar'),
+    'hint' => $stillToCome > 0 ? trans_choice('{1} 1 still to come|[2,*] :count still to come', $stillToCome, ['count' => $stillToCome]) : ($bookingsToday > 0 ? __('All done for today') : __('Nothing booked yet'))];
+  $tiles[] = ['label' => __('Bookings this week'), 'value' => $bookingsWeek, 'icon' => 'list', 'tone' => 'teal', 'href' => route('appointments.index'), 'delta' => $weekDelta, 'deltaLabel' => __('vs last week')];
+  if (! $staffOnly) {
+    if ($isOwner) $tiles[] = ['label' => __('Revenue this month'), 'value' => $revThis, 'money' => true, 'icon' => 'dollar', 'tone' => 'green', 'href' => route('accounting.index'), 'delta' => $revDelta];
+    $tiles[] = ['label' => __('Deposits held'), 'value' => $held, 'money' => true, 'icon' => 'wallet', 'tone' => 'indigo', 'hint' => __('Paid for upcoming appointments')];
+    $tiles[] = ['label' => __('Outstanding balances'), 'value' => $outstanding, 'money' => true, 'icon' => 'hourglass', 'tone' => 'amber', 'hint' => __('Owed for visits already done'), 'href' => route('appointments.index', ['range' => 'past'])];
+    if ($isOwner) $tiles[] = ['label' => __('New clients this month'), 'value' => $newClients, 'icon' => 'user-plus', 'tone' => 'green', 'href' => route('clients.index'),
+      'hint' => trans_choice('{0} No returning clients yet|{1} 1 returning client|[2,*] :count returning clients', $returning, ['count' => $returning])];
+  }
+@endphp
+<div class="kpis kpis-{{ count($tiles) }}">
+  @foreach ($tiles as $i => $t)
+    <x-kpi :label="$t['label']" :value="$t['value']" :icon="$t['icon']" :tone="$t['tone']" :i="$i + 1" :href="$t['href'] ?? null" :money="$t['money'] ?? false" :decimals="($t['money'] ?? false) ? $dec : 0"
+      :delta="$t['delta'] ?? null" :delta-label="$t['deltaLabel'] ?? null" :hint="$t['hint'] ?? null" />
+  @endforeach
 </div>
-@if ($isOwner)
-  <div class="grid grid-4 kpis" style="margin-bottom:18px">
-    <x-kpi :label="__('Outstanding balances')" :value="$outstanding" :money="true" :decimals="$dec" icon="hourglass" tone="amber" :i="5" :hint="__('Owed for visits already done')" />
-    <x-kpi :label="__('New clients this month')" :value="$newClients" icon="user-plus" tone="green" :i="6" />
-    <x-kpi :label="__('Returning clients')" :value="$returning" icon="users" tone="teal" :i="7" />
-  </div>
-@endif
 
 <div class="grid grid-main" style="margin-bottom:18px">
   <section class="card" data-animate style="--i:5">
@@ -61,8 +79,8 @@
     <div class="list">
       @forelse ($todayList as $a)
         <a class="list-item" href="{{ route('appointments.show', $a) }}" style="{{ in_array($a->status, ['cancelled','no_show']) ? 'opacity:.55' : '' }}">
-          <div style="width:68px;flex:none"><b style="font:600 14px var(--font-display)">{{ \App\Support\Fmt::time($a->localStart()) }}</b><small class="faint" style="display:block;font-size:11px">{{ \App\Models\Service::durationLabel($a->durationMinutes()) }}</small></div>
-          <span style="width:8px;height:38px;border-radius:6px;background:{{ $a->staff?->color ?? '#7a1f56' }};flex:none" aria-hidden="true"></span>
+          <div class="t"><b>{{ \App\Support\Fmt::time($a->localStart()) }}</b><small>{{ \App\Models\Service::durationLabel($a->durationMinutes()) }}</small></div>
+          <span class="bar" style="background:{{ $a->staff?->color ?? '#7a1f56' }}" aria-hidden="true"></span>
           <div class="grow"><b>{{ $a->name }}</b><small>{{ $a->serviceNames() }} · {{ $a->staff?->name }}</small></div>
           <x-appt-status :a="$a" />
         </a>

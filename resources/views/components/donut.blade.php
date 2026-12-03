@@ -4,7 +4,7 @@
 @endphp
 <div class="donut-wrap">
   <svg class="donut" width="150" height="150" viewBox="0 0 150 150" role="img" aria-label="{{ $centerLabel }}">
-    <circle cx="75" cy="75" r="{{ $r }}" fill="none" stroke="#eceef4" stroke-width="16" />
+    <circle cx="75" cy="75" r="{{ $r }}" fill="none" stroke="var(--ink-100)" stroke-width="16" />
     @foreach ($segments as $i => $seg)
       @php $len = $seg['value'] / $total * $c; @endphp
       @if ($seg['value'] > 0)

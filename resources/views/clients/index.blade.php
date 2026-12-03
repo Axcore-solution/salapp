@@ -5,14 +5,14 @@
   <div><h1>{{ __('Clients') }}</h1><p>{{ __('One file per phone number, with every visit and what they spend.') }}</p></div>
   <div class="page-actions">
     <x-export-menu dataset="clients" :params="['q' => $q]" />
-    <a href="{{ route('appointments.create') }}" class="btn btn-primary"><x-icon name="plus" :size="17" /> {{ __('New booking') }}</a>
+    <a href="{{ route('appointments.create') }}" class="btn btn-primary hide-phone"><x-icon name="plus" :size="17" /> {{ __('New booking') }}</a>
   </div>
 </div>
 <section class="card" data-animate style="--i:1">
   <div class="toolbar">
-    <form method="GET" style="display:flex;gap:8px;flex:1;max-width:460px">
-      <input class="input" style="height:38px" type="search" name="q" value="{{ $q }}" placeholder="{{ __('Search by name, phone or email') }}" aria-label="{{ __('Search') }}">
-      <button class="btn btn-secondary" type="submit"><x-icon name="search" :size="16" /> {{ __('Search') }}</button>
+    <form method="GET" class="search-form" role="search" style="display:flex;gap:8px;flex:1;max-width:460px">
+      <input class="input" type="search" name="q" value="{{ $q }}" placeholder="{{ __('Search by name, phone or email') }}" aria-label="{{ __('Search') }}">
+      <button class="btn btn-secondary" type="submit" aria-label="{{ __('Search') }}"><x-icon name="search" :size="16" /> <span class="hide-phone">{{ __('Search') }}</span></button>
     </form>
     <span class="muted">{{ trans_choice('{1} 1 client|[0,*] :count clients', $clients->total(), ['count' => $clients->total()]) }}</span>
   </div>

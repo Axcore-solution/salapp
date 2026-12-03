@@ -1,6 +1,6 @@
 @props([
   'label', 'value' => 0, 'prefix' => '', 'suffix' => '', 'decimals' => 0, 'icon' => 'chart', 'tone' => 'indigo',
-  'delta' => null, 'deltaLabel' => null, 'hint' => null, 'href' => null, 'alert' => false, 'i' => 0, 'invert' => false, 'money' => false,
+  'delta' => null, 'deltaLabel' => null, 'hint' => null, 'display' => null, 'href' => null, 'alert' => false, 'i' => 0, 'invert' => false, 'money' => false,
 ])
 @php
   $tag = $href ? 'a' : 'div';
@@ -24,7 +24,11 @@
     <span class="kpi-label">{{ $label }}</span>
     <span class="kpi-icon"><x-icon :name="$icon" :size="20" /></span>
   </div>
-  <div class="kpi-value tabular" data-count="{{ $value }}" data-prefix="{{ $prefix }}" data-suffix="{{ $suffix }}" data-decimals="{{ $decimals }}">{{ $shown }}</div>
+  @if (! is_null($display))
+    <div class="kpi-value kpi-text">{{ $display }}</div>
+  @else
+    <div class="kpi-value tabular" data-count="{{ $value }}" data-prefix="{{ $prefix }}" data-suffix="{{ $suffix }}" data-decimals="{{ $decimals }}">{{ $shown }}</div>
+  @endif
   <div class="kpi-foot">
     @if (! is_null($delta))
       @php
@@ -36,5 +40,6 @@
     @elseif ($hint)
       <span>{{ $hint }}</span>
     @endif
+    {{ $slot }}
   </div>
 </{{ $tag }}>

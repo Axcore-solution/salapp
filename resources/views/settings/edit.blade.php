@@ -17,9 +17,9 @@
   <div class="page-actions"><a class="btn btn-secondary" href="{{ route('salon.public', $organization->slug) }}" target="_blank" rel="noopener"><x-icon name="external" :size="16" /> {{ __('View booking page') }}</a></div>
 </div>
 
-<div class="tabs" style="margin-bottom:16px" data-animate>
+<nav class="tabs settings-tabs" aria-label="{{ __('Settings sections') }}">
   <a href="#profile">{{ __('Salon profile') }}</a><a href="#rules">{{ __('Booking rules') }}</a><a href="#payments">{{ __('Payments and policy') }}</a><a href="#refunds">{{ __('Cancellation and refunds') }}</a><a href="#gateways">{{ __('Online payments') }}</a>
-</div>
+</nav>
 
 <form method="POST" action="{{ route('settings.update') }}" enctype="multipart/form-data" class="card" style="max-width:900px" data-animate style="--i:1" novalidate>
   @csrf @method('PUT')
@@ -36,7 +36,7 @@
     <div class="field mt-4"><span class="label">{{ __('Brand colour') }}</span>
       <div class="swatches" data-color-sync>
         @foreach ($swatches as $hex)<label class="swatch" style="background:{{ $hex }}" title="{{ $hex }}"><input type="radio" name="_swatch" value="{{ $hex }}" @checked(strtolower($current) === $hex)><span class="sr-only">{{ $hex }}</span></label>@endforeach
-        <input type="color" class="color-input" value="{{ $current }}" aria-label="{{ __('Custom colour') }}"><input type="hidden" name="brand_color" value="{{ $current }}">
+        <label class="swatch-custom" style="--pick:{{ $current }}"><span class="chip" aria-hidden="true"></span><span>{{ __('Custom') }}</span><span class="hex" data-hex>{{ $current }}</span><input type="color" value="{{ $current }}" aria-label="{{ __('Custom colour') }}"></label><input type="hidden" name="brand_color" value="{{ $current }}">
       </div><span class="help">{{ __('Used for buttons on your booking page, emails and PDFs.') }}</span></div>
 
     <div class="fields mt-4">
@@ -113,7 +113,7 @@
       <div class="field full"><label class="label" for="refund_policy_text">{{ __('Policy text shown to clients') }}</label><textarea class="textarea" id="refund_policy_text" name="refund_policy_text" rows="3" maxlength="1500" placeholder="{{ __('For example: Free cancellation up to 24 hours before your appointment.') }}">{{ old('refund_policy_text', $settings->refund_policy_text) }}</textarea></div>
     </div>
   </div>
-  <div class="form-actions"><button type="submit" class="btn btn-primary"><x-icon name="check" :size="17" /> {{ __('Save settings') }}</button></div>
+  <div class="form-actions sticky"><button type="submit" class="btn btn-primary"><x-icon name="check" :size="17" /> {{ __('Save settings') }}</button></div>
 </form>
 
 <section class="card card-pad" id="gateways" style="max-width:900px;margin-top:18px" data-animate>
@@ -127,5 +127,6 @@
 @endsection
 @push('scripts')
 <script>(function(){function pay(){var m=document.querySelector('input[name=payment_methods]:checked'),o=document.querySelector('input[name=online_options]:checked');var online=m&&m.value!=='cash_only';document.querySelectorAll('[data-online-only]').forEach(function(e){e.hidden=!online});var f=document.querySelector('[data-deposit-field]');if(f)f.hidden=!(online&&o&&o.value!=='full_only')}document.querySelectorAll('input[name=payment_methods],input[name=online_options]').forEach(function(i){i.addEventListener('change',pay)});pay();})();</script>
+<script>(function(){var tabs=[].slice.call(document.querySelectorAll('.settings-tabs a'));if(!tabs.length||!('IntersectionObserver' in window))return;var secs=tabs.map(function(a){return document.querySelector(a.getAttribute('href'))}).filter(Boolean);function on(id){tabs.forEach(function(a){var x=a.getAttribute('href')==='#'+id;a.classList.toggle('active',x);if(x){a.setAttribute('aria-current','true');var p=a.parentNode;if(p.scrollWidth>p.clientWidth)p.scrollTo({left:a.offsetLeft-16,behavior:'smooth'});}else a.removeAttribute('aria-current');})}var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)on(e.target.id)})},{rootMargin:'-140px 0px -55% 0px'});secs.forEach(function(s){io.observe(s)});on(secs[0].id);})();</script>
 <script>(function(){var s=document.getElementById('late_cancel_fee_type');if(!s)return;function u(){document.querySelectorAll('[data-fee]').forEach(function(e){e.hidden=e.dataset.fee!==s.value})}s.addEventListener('change',u);u();})();</script>
 @endpush

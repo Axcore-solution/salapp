@@ -38,6 +38,8 @@
   $roleLabel = ['owner' => __('Owner'), 'reception' => __('Front desk'), 'staff' => __('Staff')][$roleKey] ?? ucfirst($roleKey);
   $htmlLang = \Axcore\CoreSaas\Support\Locales::htmlLang();
   $searchRoute = $front ? route('clients.index') : route('appointments.index');
+  $nameParts = preg_split('/\s+/u', trim((string) $u->name), -1, PREG_SPLIT_NO_EMPTY) ?: [''];
+  $shortName = \Illuminate\Support\Str::limit($nameParts[0], 16);
 @endphp
 <!DOCTYPE html>
 <html lang="{{ $htmlLang }}" data-theme="light">
@@ -121,16 +123,17 @@
 
       <div class="topbar-actions">
         <a href="{{ route('appointments.create') }}" class="btn btn-primary enroll-btn"><x-icon name="plus" :size="17" /> {{ __('New booking') }}</a>
-        <x-theme-toggle />
-        <x-lang-switch mode="portal" />
-        <div class="dropdown">
+        <x-theme-toggle class="hide-phone" />
+        <x-lang-switch mode="portal" class="hide-phone" />
+        <div class="dropdown acct">
           <button type="button" class="avatar-btn" data-dropdown-toggle aria-label="{{ __('Account menu') }}">
             <x-avatar :name="$u->name" />
-            <span class="avatar-meta"><b>{{ \Illuminate\Support\Str::limit($u->name, 22) }}</b><small>{{ $roleLabel }}</small></span>
+            <span class="avatar-meta"><b>{{ $shortName }}</b><small>{{ $roleLabel }}</small></span>
             <x-icon name="chevron-down" :size="16" class="faint" />
           </button>
           <div class="menu" role="menu">
-            <div class="hd">{{ $u->email }}</div>
+            <div class="acct-hd"><x-avatar :name="$u->name" /><span><b>{{ $u->name }}</b><small>{{ $u->email }}</small></span></div>
+            <div class="sep"></div>
             @if ($isOwner)
               <a href="{{ route('settings.edit') }}" role="menuitem"><x-icon name="building" :size="17" /> {{ __('Salon settings') }}</a>
               <a href="{{ route('billing.index') }}" role="menuitem"><x-icon name="credit-card" :size="17" /> {{ __('Billing') }}</a>
@@ -142,6 +145,15 @@
               <button type="button" role="menuitemradio" data-theme-set="system" aria-pressed="false"><x-icon name="monitor" :size="17" />{{ __('System') }}</button>
               <button type="button" role="menuitemradio" data-theme-set="light" aria-pressed="false"><x-icon name="sun" :size="17" />{{ __('Light') }}</button>
               <button type="button" role="menuitemradio" data-theme-set="dark" aria-pressed="false"><x-icon name="moon" :size="17" />{{ __('Dark') }}</button>
+            </div>
+            <div class="only-phone">
+              <div class="sep"></div>
+              <div class="hd">{{ __('Language') }}</div>
+              <div class="lang-chips">
+                @foreach (\Axcore\CoreSaas\Support\Locales::ALL as $code => $row)
+                  <a role="menuitem" href="{{ route('ui.lang', $code) }}" hreflang="{{ $row[2] }}" lang="{{ $row[2] }}" @if ($code === \Axcore\CoreSaas\Support\Locales::current()) aria-current="true" @endif>{{ $row[0] }}</a>
+                @endforeach
+              </div>
             </div>
             <div class="sep"></div>
             <form method="POST" action="{{ route('logout') }}">

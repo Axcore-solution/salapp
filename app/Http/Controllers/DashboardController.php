@@ -39,6 +39,9 @@ class DashboardController extends Controller
 
         $bookingsToday = $mine()->whereIn('status', self::LIVE)->where('starts_at', '>=', $dayStart)->where('starts_at', '<', $dayEnd)->count();
         $bookingsWeek = $mine()->whereIn('status', self::LIVE)->where('starts_at', '>=', $wkStart)->where('starts_at', '<', $wkEnd)->count();
+        [$lwStart] = SalonTime::dayRange($weekStart->copy()->subWeek()->toDateString(), $org);
+        $bookingsLastWeek = $mine()->whereIn('status', self::LIVE)->where('starts_at', '>=', $lwStart)->where('starts_at', '<', $wkStart)->count();
+        $stillToCome = $todayList->filter(fn ($a) => in_array($a->status, ['confirmed', 'checked_in', 'pending_payment'], true) && $a->starts_at->gt(now()))->count();
 
         $revThis = $revLast = $held = $outstanding = 0.0;
         $newClients = $returning = 0;
@@ -80,7 +83,7 @@ class DashboardController extends Controller
             'greeting' => $hour < 12 ? __('Good morning') : ($hour < 18 ? __('Good afternoon') : __('Good evening')),
             'firstName' => explode(' ', trim($user->name))[0], 'isOwner' => $isOwner, 'staffOnly' => $staffOnly,
             'todayList' => $todayList, 'next' => $next, 'today' => $today,
-            'bookingsToday' => $bookingsToday, 'bookingsWeek' => $bookingsWeek,
+            'bookingsToday' => $bookingsToday, 'bookingsWeek' => $bookingsWeek, 'weekDelta' => $pct((float) $bookingsWeek, (float) $bookingsLastWeek), 'stillToCome' => $stillToCome,
             'revThis' => $revThis, 'revDelta' => $pct($revThis, $revLast), 'held' => $held, 'outstanding' => $outstanding,
             'newClients' => $newClients, 'returning' => $returning,
             'topServices' => $topServices,

@@ -9,10 +9,10 @@
 <div class="tabs" style="margin-bottom:16px" data-animate>
   @foreach (\App\Support\Period::optionLabels() as $k => $label)<a href="{{ route('payments.index', ['period' => $k]) }}" class="{{ $period->key === $k ? 'active' : '' }}">{{ $label }}</a>@endforeach
 </div>
-<div class="grid grid-3 kpis" style="margin-bottom:18px">
-  <x-kpi :label="__('Received')" :value="$in" :money="true" :decimals="$dec" icon="dollar" tone="green" :i="1" />
-  <x-kpi :label="__('Refunded')" :value="$out" :money="true" :decimals="$dec" icon="refresh" tone="red" :i="2" />
-  <x-kpi :label="__('Net')" :value="$in - $out" :money="true" :decimals="$dec" icon="wallet" tone="indigo" :i="3" />
+<div class="kpis kpis-3">
+  <x-kpi :label="__('Received')" :value="$in" :money="true" :decimals="$dec" icon="dollar" tone="green" :i="1" :hint="$period->label()" />
+  <x-kpi :label="__('Refunded')" :value="$out" :money="true" :decimals="$dec" icon="refresh" tone="red" :i="2" :hint="__('Returned to clients')" />
+  <x-kpi :label="__('Net')" :value="$in - $out" :money="true" :decimals="$dec" icon="wallet" tone="indigo" :i="3" :hint="__('Received minus refunded')" />
 </div>
 <section class="card" data-animate style="--i:4">
   @if ($payments->count())

@@ -27,7 +27,7 @@
       <div class="field full"><span class="label">{{ __('Calendar colour') }}</span>
         <div class="swatches" data-color-sync>
           @foreach ($swatches as $hex)<label class="swatch" style="background:{{ $hex }}" title="{{ $hex }}"><input type="radio" name="_swatch" value="{{ $hex }}" @checked(strtolower(old('color', $staff->color)) === $hex)><span class="sr-only">{{ $hex }}</span></label>@endforeach
-          <input type="color" class="color-input" value="{{ old('color', $staff->color) }}" aria-label="{{ __('Custom colour') }}"><input type="hidden" name="color" value="{{ old('color', $staff->color) }}">
+          <label class="swatch-custom" style="--pick:{{ old('color', $staff->color) }}"><span class="chip" aria-hidden="true"></span><span>{{ __('Custom') }}</span><span class="hex" data-hex>{{ old('color', $staff->color) }}</span><input type="color" value="{{ old('color', $staff->color) }}" aria-label="{{ __('Custom colour') }}"></label><input type="hidden" name="color" value="{{ old('color', $staff->color) }}">
         </div></div>
       <div class="field full"><label class="check"><input type="checkbox" name="active" value="1" {{ old('active', $staff->exists ? $staff->active : true) ? 'checked' : '' }}> {{ __('Bookable (shown on the booking page and in the calendar)') }}</label></div>
     </div>
@@ -66,7 +66,7 @@
       @if ($staff->user)<div class="field full"><label class="check"><input type="checkbox" name="remove_login" value="1"> {{ __('Remove this login') }}</label></div>@endif
     </div>
   </div>
-  <div class="form-actions"><a href="{{ route('staff.index') }}" class="btn btn-secondary">{{ __('Cancel') }}</a><button class="btn btn-primary" type="submit"><x-icon name="check" :size="17" /> {{ __('Save staff member') }}</button></div>
+  <div class="form-actions sticky"><a href="{{ route('staff.index') }}" class="btn btn-secondary">{{ __('Cancel') }}</a><button class="btn btn-primary" type="submit"><x-icon name="check" :size="17" /> {{ __('Save staff member') }}</button></div>
 </form>
 
 @if ($staff->exists)

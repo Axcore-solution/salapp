@@ -190,8 +190,11 @@
   /* ---------- Brand colour swatches ---------- */
   $$('[data-color-sync]').forEach(function (wrap) {
     var picker = wrap.querySelector('input[type=color]'); var radios = $$('input[type=radio]', wrap); var hidden = wrap.querySelector('input[type=hidden]');
-    radios.forEach(function (r) { r.addEventListener('change', function () { hidden.value = r.value; picker.value = r.value; }); });
-    picker.addEventListener('input', function () { hidden.value = picker.value; radios.forEach(function (r) { r.checked = r.value.toLowerCase() === picker.value.toLowerCase(); }); });
+    var custom = picker.closest('.swatch-custom'); var hex = wrap.querySelector('[data-hex]');
+    function mark() { var v = (hidden.value || '').toLowerCase(); var preset = radios.some(function (r) { return r.value.toLowerCase() === v; }); if (custom) { custom.classList.toggle('on', !preset); custom.style.setProperty('--pick', hidden.value); } if (hex) hex.textContent = hidden.value; }
+    radios.forEach(function (r) { r.addEventListener('change', function () { hidden.value = r.value; picker.value = r.value; mark(); }); });
+    picker.addEventListener('input', function () { hidden.value = picker.value; radios.forEach(function (r) { r.checked = r.value.toLowerCase() === picker.value.toLowerCase(); }); mark(); });
+    mark();
   });
 
   /* ---------- Signature pad ---------- */

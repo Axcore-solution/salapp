@@ -115,6 +115,8 @@ class PublicSalonController extends Controller
                 'loading' => __('Loading times...'), 'total' => __('Total'), 'min' => __(':n min'), 'selected' => __(':n selected'), 'dep' => __('Deposit due now'), 'dueNow' => __('Due now (paid in full)'), 'payNow' => __('Pay :amount and confirm'),
                 'payDeposit' => __('Pay deposit :amount now'), 'payFull' => __('Pay in full :amount now'),
                 'pickTime' => __('Please choose a time.'), 'dayClosed' => __('Closed'), 'error' => __('Something went wrong. Please try again.'),
+                'chooseTime' => __('Choose a time'), 'addDetails' => __('Add your details'), 'confirm' => __('Confirm booking'), 'today' => __('Today'),
+                'morning' => __('Morning'), 'afternoon' => __('Afternoon'), 'evening' => __('Evening'), 'service1' => __('1 service'), 'servicesN' => __(':n services'),
             ],
         ];
 
