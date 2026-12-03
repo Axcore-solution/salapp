@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /calendar
+Disallow: /appointments
+Disallow: /a/
+Disallow: /login
+Disallow: /settings
+Disallow: /billing
+Disallow: /accounting
+Disallow: /export
