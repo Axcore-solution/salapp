@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html lang="{{ \Axcore\CoreSaas\Support\Locales::htmlLang() }}">
+<html lang="{{ \Axcore\CoreSaas\Support\Locales::htmlLang() }}" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>@yield('title') · {{ $org->name }}</title>
 <meta name="description" content="@yield('description', __('Book your appointment online at :salon.', ['salon' => $org->name]))">
 <meta name="theme-color" content="{{ $org->brandColor() }}">
+@include('partials.theme-head')
 <link rel="icon" href="/assets/brand/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/app.css?v={{ $assetVersion }}">
@@ -26,7 +27,7 @@
 <header class="pub-top">
   @if ($org->logoUrl())<img src="{{ $org->logoUrl() }}" alt="{{ $org->name }}">@else<span class="avatar c1">{{ $org->initials() }}</span>@endif
   <b>{{ $org->name }}</b>
-  <x-lang-switch class="pub-lang" />
+  <span class="pub-lang" style="display:flex;gap:4px;align-items:center"><x-theme-toggle /><x-lang-switch /></span>
 </header>
 <main class="pub-wrap" id="content">@yield('content')</main>
 <footer class="pub-foot">

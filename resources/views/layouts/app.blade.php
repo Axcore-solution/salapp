@@ -40,7 +40,7 @@
   $searchRoute = $front ? route('clients.index') : route('appointments.index');
 @endphp
 <!DOCTYPE html>
-<html lang="{{ $htmlLang }}">
+<html lang="{{ $htmlLang }}" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -48,6 +48,7 @@
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <meta name="theme-color" content="#2a041c">
 <title>@yield('title', __('Dashboard')) · Salapp</title>
+@include('partials.theme-head')
 <link rel="icon" href="/assets/brand/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/assets/brand/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
@@ -64,7 +65,8 @@
 <div class="shell">
   <aside class="sidebar" id="sidebar" aria-label="{{ __('Main navigation') }}">
     <div class="sidebar-logo">
-      <a href="{{ route('dashboard') }}" aria-label="{{ __('Salapp home') }}"><img src="/assets/brand/salapp-logo-white.png" alt="Salapp" width="126" height="42"></a>
+      <a href="{{ route('dashboard') }}" aria-label="{{ __('Salapp home') }}"><img class="logo-full" src="/assets/brand/salapp-logo-white.png" alt="Salapp" width="190" height="42"><img class="logo-mark" src="/assets/brand/salapp-mark-white.png" alt="Salapp" width="36" height="36"></a>
+      <button class="sb-toggle" type="button" data-sb-toggle aria-controls="sidebar" aria-expanded="true" aria-label="{{ __('Collapse menu') }}" data-label-collapse="{{ __('Collapse menu') }}" data-label-expand="{{ __('Expand menu') }}"><x-icon name="panel-left" :size="18" /></button>
       <button class="btn btn-ghost btn-icon btn-sm menu-close" type="button" data-drawer-toggle aria-label="{{ __('Close menu') }}" style="color:#fff;display:none"><x-icon name="x" /></button>
     </div>
 
@@ -72,9 +74,9 @@
       <div class="nav-group">
         <div class="nav-label">{{ $group }}</div>
         @foreach ($items as [$route, $label, $icon, $pattern])
-          <a href="{{ route($route) }}" class="nav-link {{ request()->routeIs($pattern) ? 'active' : '' }}" @if (request()->routeIs($pattern)) aria-current="page" @endif>
+          <a href="{{ route($route) }}" data-nav-label="{{ $label }}" class="nav-link {{ request()->routeIs($pattern) ? 'active' : '' }}" @if (request()->routeIs($pattern)) aria-current="page" @endif>
             <x-icon :name="$icon" :size="19" />
-            <span>{{ $label }}</span>
+            <span class="nl">{{ $label }}</span>
             @if ($route === 'appointments.index' && $overdueCount > 0)
               <span class="nav-count" title="{{ __('Clients checked in') }}">{{ $overdueCount }}</span>
             @endif
@@ -90,13 +92,13 @@
         @else
           <span class="gym-logo initials">{{ $org?->initials() }}</span>
         @endif
-        <span style="min-width:0">
+        <span class="gtxt" style="min-width:0">
           <b>{{ $org?->name }}</b>
           <small>{{ $planLabel }}</small>
         </span>
       </a>
       <a class="made-by" href="https://axcore.org" target="_blank" rel="noopener">
-        <img src="/assets/brand/axcore-mark-white.png" alt="" width="18" height="18"> {{ __('Built by Axcore') }}
+        <img src="/assets/brand/axcore-mark-white.png" alt="" width="18" height="18"> <span class="mb-t">{{ __('Built by Axcore') }}</span>
       </a>
     </div>
   </aside>
@@ -119,6 +121,7 @@
 
       <div class="topbar-actions">
         <a href="{{ route('appointments.create') }}" class="btn btn-primary enroll-btn"><x-icon name="plus" :size="17" /> {{ __('New booking') }}</a>
+        <x-theme-toggle />
         <x-lang-switch mode="portal" />
         <div class="dropdown">
           <button type="button" class="avatar-btn" data-dropdown-toggle aria-label="{{ __('Account menu') }}">
@@ -133,6 +136,13 @@
               <a href="{{ route('billing.index') }}" role="menuitem"><x-icon name="credit-card" :size="17" /> {{ __('Billing') }}</a>
             @endif
             <a href="{{ route('salon.public', $org->slug) }}" target="_blank" rel="noopener" role="menuitem"><x-icon name="external" :size="17" /> {{ __('Public booking page') }}</a>
+            <div class="sep"></div>
+            <div class="hd">{{ __('Theme') }}</div>
+            <div class="theme-seg" role="group" aria-label="{{ __('Theme') }}">
+              <button type="button" role="menuitemradio" data-theme-set="system" aria-pressed="false"><x-icon name="monitor" :size="17" />{{ __('System') }}</button>
+              <button type="button" role="menuitemradio" data-theme-set="light" aria-pressed="false"><x-icon name="sun" :size="17" />{{ __('Light') }}</button>
+              <button type="button" role="menuitemradio" data-theme-set="dark" aria-pressed="false"><x-icon name="moon" :size="17" />{{ __('Dark') }}</button>
+            </div>
             <div class="sep"></div>
             <form method="POST" action="{{ route('logout') }}">
               @csrf

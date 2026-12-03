@@ -3,7 +3,7 @@
 @push('head')<link rel="stylesheet" href="/assets/calendar.css?v={{ $assetVersion }}">@endpush
 @section('content')
 <div class="page-head" data-animate>
-  <div><h1>{{ __('Calendar') }}</h1><p>{{ $cfg['staffOnly'] ? __('Your appointments. Hover or focus a booking for details, click to open it.') : __('Everyone\'s appointments. Click an empty time to book, drag a booking to move it.') }}</p></div>
+  <div><h1>{{ __('Calendar') }}</h1><p>{{ $cfg['staffOnly'] ? __('Your appointments. Tap or hover a booking for details.') : __('Everyone\'s appointments. Tap an empty time to book, tap a booking for details or to move it.') }}</p></div>
   <div class="page-actions">
     @unless ($cfg['staffOnly'])<x-export-menu dataset="appointments" :params="['period' => 'this_month']" />@endunless
     <a href="{{ route('appointments.create') }}" class="btn btn-primary"><x-icon name="plus" :size="17" /> {{ __('New booking') }}</a>
@@ -18,6 +18,10 @@
       <button type="button" class="btn btn-secondary btn-sm btn-icon" id="cal-next" aria-label="{{ __('Next') }}"><x-icon name="chevron-right" :size="16" /></button>
       <span class="date-jump btn btn-ghost btn-sm btn-icon" title="{{ __('Jump to date') }}"><x-icon name="calendar" :size="16" /><input type="date" id="cal-date" value="{{ $cfg['date'] }}" aria-label="{{ __('Jump to date') }}"></span>
       <h2 id="cal-title" aria-live="polite"></h2>
+    </div>
+    <div class="cal-zoom" role="group" aria-label="{{ __('Zoom') }}">
+      <button type="button" class="btn btn-secondary btn-sm btn-icon" id="cal-zoom-out" aria-label="{{ __('Zoom out') }}" title="{{ __('Zoom out') }}"><x-icon name="zoom-out" :size="16" /></button>
+      <button type="button" class="btn btn-secondary btn-sm btn-icon" id="cal-zoom-in" aria-label="{{ __('Zoom in') }}" title="{{ __('Zoom in') }}"><x-icon name="zoom-in" :size="16" /></button>
     </div>
     <div class="cal-views" role="group" aria-label="{{ __('View') }}">
       <button type="button" data-view="staff" title="{{ __('One column per staff member') }}">{{ __('By staff') }}</button>

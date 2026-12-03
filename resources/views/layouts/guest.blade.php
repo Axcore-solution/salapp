@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html lang="{{ \Axcore\CoreSaas\Support\Locales::htmlLang() }}">
+<html lang="{{ \Axcore\CoreSaas\Support\Locales::htmlLang() }}" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#2a041c">
 <title>@yield('title') · Salapp</title>
+@include('partials.theme-head')
 <link rel="icon" href="/assets/brand/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/assets/brand/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
@@ -31,7 +32,7 @@
   </section>
 
   <main class="auth-main">
-    <div style="display:flex;justify-content:flex-end;margin-bottom:8px"><x-lang-switch /></div>
+    <div class="guest-tools"><x-theme-toggle /><x-lang-switch /></div>
     @yield('content')
     <div class="auth-foot">
       © {{ date('Y') }} Salapp · {{ __('Powered by') }} <a href="https://axcore.org" target="_blank" rel="noopener">Axcore Solutions · axcore.org</a>

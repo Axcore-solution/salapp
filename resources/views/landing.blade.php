@@ -19,10 +19,11 @@
   $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP;
 @endphp
 <!DOCTYPE html>
-<html lang="{{ Locales::htmlLang() }}">
+<html lang="{{ Locales::htmlLang() }}" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+@include('partials.theme-head')
 <title>{{ __('Salapp: online booking and management for salons and barber shops') }}</title>
 <meta name="description" content="{{ __('Online booking, a team calendar, deposits and refunds, client files and accounting for salons and barber shops. From :price a month.', ['price' => $price['monthly']]) }}">
 <link rel="canonical" href="https://salapp.axcore.org/">
@@ -217,7 +218,7 @@ details p{padding:0 22px 20px;color:var(--ink-5);font-size:15px}
 .form button{width:100%;margin-top:18px}
 footer{background:#1a0212;color:rgba(255,255,255,.62);padding:48px 0 30px;font-size:14px}
 .fgrid2{display:grid;gap:28px}@media (min-width:760px){.fgrid2{grid-template-columns:1.4fr 1fr 1fr}}
-footer img.logo{height:40px;margin-bottom:14px}
+footer img.logo{height:40px;width:auto;max-width:100%;margin-bottom:16px}
 footer h4{color:#fff;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px;font-family:'Inter'}
 footer a:hover{color:#fff}footer li{margin-bottom:8px;list-style:none}footer ul{padding:0;margin:0}
 .by{display:flex;align-items:center;gap:9px;margin-top:16px;color:rgba(255,255,255,.8)}.by img{height:22px;width:22px;margin:0}
@@ -225,12 +226,31 @@ footer a:hover{color:#fff}footer li{margin-bottom:8px;list-style:none}footer ul{
 .rv{opacity:0;transform:translateY(18px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
 .rv.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}html{scroll-behavior:auto}.phone{transform:none}.slots div.pick{background:var(--teal);color:#fff;border-color:var(--teal)}}
+
+/* theme toggle + dark mode */
+.tt{display:inline-grid !important}.tt .i-moon{display:none}
+html[data-theme="dark"] .tt .i-sun{display:none}html[data-theme="dark"] .tt .i-moon{display:block}
+.burger,.tt{min-width:44px;min-height:44px}
+@media (max-width:1179px){.nav a,.mnav a{min-height:44px}}
+html[data-theme="dark"]{color-scheme:dark;--white:#150a12;--bg:#1b0f17;--ink:#f6f0f4;--ink-5:#c1b0ba;--ink-4:#a2909a;--line:#3a2733;--teal:#e6a3c6;--teal-d:#f0b9d3;--teal-l:#d98db5;--teal-50:#2e1424;--teal-100:#43203a;--blue:#e0957a;--blue-50:#2c1a14;--sh:0 10px 30px -14px rgba(0,0,0,.7)}
+html[data-theme="dark"] .fc,html[data-theme="dark"] .step,html[data-theme="dark"] .pc,html[data-theme="dark"] details,html[data-theme="dark"] .vs>div.good{background:#1f1119}
+html[data-theme="dark"] .vs>div{background:#1b0f17}
+html[data-theme="dark"] .btn-o{background:#1f1119;color:var(--ink)}
+html[data-theme="dark"] .btn-p,html[data-theme="dark"] .mnav .mdemo{background:linear-gradient(180deg,#8f2a66,#7a1f56);color:#fff}
+html[data-theme="dark"] .pc .rib{background:#7a1f56;color:#fff}
+html[data-theme="dark"] .step:before{background:linear-gradient(135deg,#8f2a66,#b05e45);color:#fff}
+html[data-theme="dark"] .fc:hover,html[data-theme="dark"] details[open]{border-color:var(--teal-100)}
+html[data-theme="dark"] .price-wrap{background:radial-gradient(60% 80% at 100% 0%,rgba(176,94,69,.14),transparent 60%),radial-gradient(60% 80% at 0% 100%,rgba(122,31,86,.2),transparent 60%),#1b0f17}
+html[data-theme="dark"] .phone,html[data-theme="dark"] .toast,html[data-theme="dark"] .form{color-scheme:light;--bg:#faf6f8;--ink:#1c0a16;--ink-5:#6b5a65;--ink-4:#9a8a94;--line:#eee4ea;--teal:#7a1f56;--teal-d:#5e0f41;--teal-l:#9b3a74;--teal-50:#fbf1f6;--teal-100:#f3dce8;--blue:#b05e45;--blue-50:#fbf1ec}
+html[data-theme="dark"] .form .ok{background:#fbf1f6;color:#5e0f41}
+html[data-theme="dark"] footer{border-top:1px solid rgba(255,255,255,.06)}
+html[data-theme="dark"] .eyebrow:before{background:var(--teal)}
 </style>
 </head>
 <body>
 <header class="hdr" id="hdr">
   <div class="wrap hdr-in">
-    <a href="/" aria-label="{{ __('Salapp home') }}"><img class="logo" src="/assets/brand/salapp-logo-white.png" alt="Salapp" width="126" height="42"></a>
+    <a href="/" aria-label="{{ __('Salapp home') }}"><img class="logo" src="/assets/brand/salapp-logo-white.png" alt="Salapp" width="190" height="42"></a>
     <nav class="nav" aria-label="{{ __('Main navigation') }}"><a href="#features">{{ __('Features') }}</a><a href="#how">{{ __('How it works') }}</a><a href="#pricing">{{ __('Pricing') }}</a><a href="#faq">{{ __('FAQ') }}</a></nav>
     <div class="hdr-cta">
       <div class="sws">
@@ -245,6 +265,7 @@ footer a:hover{color:#fff}footer li{margin-bottom:8px;list-style:none}footer ul{
       </div>
       <a href="/login" class="btn btn-g">{{ __('Log in') }}</a>
       <a href="#demo" class="btn btn-p">{{ __('Request a demo') }}</a>
+      <button class="burger tt" type="button" data-theme-quick aria-label="{{ __('Switch theme') }}" title="{{ __('Switch theme') }}"><svg class="i-sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="i-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
       <button class="burger" id="burger" type="button" aria-label="{{ __('Open menu') }}" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
   </div>
@@ -389,7 +410,7 @@ footer a:hover{color:#fff}footer li{margin-bottom:8px;list-style:none}footer ul{
 <footer>
   <div class="wrap">
     <div class="fgrid2">
-      <div><img class="logo" src="/assets/brand/salapp-logo-white.png" alt="Salapp" width="126" height="42"><p style="max-width:340px">{{ __('Online booking and salon management for salons and barber shops.') }}</p>
+      <div><a href="/" aria-label="{{ __('Salapp home') }}" style="display:inline-block"><img class="logo" src="/assets/brand/salapp-logo-white.png" alt="Salapp" width="181" height="40"></a><p style="max-width:340px">{{ __('Online booking and salon management for salons and barber shops.') }}</p>
         <a class="by" href="https://axcore.org" target="_blank" rel="noopener"><img src="/assets/brand/axcore-mark-white.png" alt="" width="22" height="22"><span>{{ __('Built by Axcore Solutions') }}</span></a></div>
       <div><h4>{{ __('Product') }}</h4><ul><li><a href="#features">{{ __('Features') }}</a></li><li><a href="#pricing">{{ __('Pricing') }}</a></li><li><a href="#faq">{{ __('FAQ') }}</a></li><li><a href="/login">{{ __('Log in') }}</a></li></ul></div>
       <div><h4>{{ __('Contact') }}</h4><ul><li><a href="mailto:mail@axcore.org">mail@axcore.org</a></li><li><a href="https://wa.me/393522011812" target="_blank" rel="noopener">WhatsApp</a></li><li><a href="https://axcore.org" target="_blank" rel="noopener">axcore.org</a></li></ul></div>
@@ -410,6 +431,12 @@ footer a:hover{color:#fff}footer li{margin-bottom:8px;list-style:none}footer ul{
   var sw = document.querySelectorAll('.sw');
   document.addEventListener('click', function (e) { [].forEach.call(sw, function (d) { if (!d.contains(e.target)) d.removeAttribute('open'); }); });
   [].forEach.call(sw, function (d) { d.addEventListener('toggle', function () { if (d.open) [].forEach.call(sw, function (o) { if (o !== d) o.removeAttribute('open'); }); }); });
+  var root = document.documentElement, mq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
+  function pref() { var p = root.getAttribute('data-theme-pref'); return p === 'light' || p === 'dark' ? p : 'system'; }
+  function setT(p, save) { var eff = p === 'dark' || (p === 'system' && mq && mq.matches) ? 'dark' : 'light'; root.setAttribute('data-theme', eff); root.setAttribute('data-theme-pref', p); if (save) { try { localStorage.setItem('salapp-theme', p); } catch (e) {} } [].forEach.call(document.querySelectorAll('[data-theme-quick]'), function (x) { x.setAttribute('aria-label', eff === 'dark' ? @json(__('Switch to light mode')) : @json(__('Switch to dark mode'))); }); }
+  [].forEach.call(document.querySelectorAll('[data-theme-quick]'), function (x) { x.addEventListener('click', function () { setT(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark', true); }); });
+  if (mq) { var oc = function () { if (pref() === 'system') setT('system', false); }; if (mq.addEventListener) mq.addEventListener('change', oc); }
+  setT(pref(), false);
   var els = document.querySelectorAll('.rv');
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { threshold: .12 });
