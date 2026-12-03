@@ -142,7 +142,7 @@
     var c = colorOf(e); var dim = (e.status === 'cancelled' || e.status === 'no_show') ? ' is-dim' : ''; var pend = e.status === 'pending_payment' ? ' is-pending' : '';
     var h = pos.h; var small = h < 40 ? ' is-small' : '';
     var dep = e.deposit ? '<span class="cal-ev-dep' + (e.deposit.paid ? ' ok' : '') + '" title="' + esc(e.deposit.label) + '">$</span>' : '';
-    return '<div class="cal-ev' + dim + pend + small + '" role="button" tabindex="0" data-id="' + e.id + '" data-drag="' + (e.draggable ? 1 : 0) + '" style="--c:' + esc(c) + ';top:' + pos.top + 'px;height:' + h + 'px;left:' + pos.left + '%;width:' + pos.w + '%"' +
+    return '<div class="cal-ev' + dim + pend + small + '" role="button" tabindex="0" data-id="' + e.id + '" data-drag="' + (e.draggable ? 1 : 0) + '" style="--c:' + esc(c) + ';top:' + pos.top + 'px;height:' + h + 'px;left:' + pos.left + '%;width:calc(' + pos.w + '% - 4px)"' +
       ' aria-label="' + esc(e.startLabel + ', ' + e.client + ', ' + e.services.join(', ') + ', ' + e.statusLabel) + '">' +
       '<div class="cal-ev-t"><b>' + esc(e.startLabel) + '</b> ' + esc(e.client) + dep + '</div>' + (h >= 52 ? '<div class="cal-ev-s">' + esc(e.services.join(', ')) + '</div>' : '') + '</div>';
   }
