@@ -120,7 +120,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .btn:active{transform:translateY(1px) scale(.99)}
 .btn-primary{color:#fff;background:linear-gradient(180deg,#7a1f56 0%,#5e0f41 100%);box-shadow:0 1px 2px rgba(94,15,65,.35),inset 0 1px 0 rgba(255,255,255,.16)}
 .btn-primary:hover{box-shadow:0 10px 22px -10px rgba(94,15,65,.75),inset 0 1px 0 rgba(255,255,255,.16);filter:brightness(1.05)}
-.btn-teal{color:#2a041c;background:linear-gradient(180deg,#4aa8e8,#b05e45);box-shadow:0 1px 2px rgba(15,133,124,.3)}
+.btn-teal{color:#fff;background:linear-gradient(180deg,#c0694d,#9a4a34);box-shadow:0 1px 2px rgba(120,50,30,.35)}
 .btn-teal:hover{box-shadow:0 10px 22px -10px rgba(176,94,69,.8)}
 .btn-secondary{color:var(--ink-700);background:var(--surface);border-color:var(--border-strong);box-shadow:var(--shadow-xs)}
 .btn-secondary:hover{background:var(--ink-50);border-color:var(--ink-300)}
@@ -669,3 +669,8 @@ html[data-theme="dark"] .chart .bar{filter:brightness(1.35) saturate(.9)}
 html[data-theme="dark"] .donut circle.seg{filter:brightness(1.3)}
 html[data-theme="dark"] .legend i,html[data-theme="dark"] .donut-legend i{filter:brightness(1.35)}
 html[data-theme="dark"] .hero-banner{border:1px solid rgba(255,255,255,.06)}
+@media (max-width:767px){
+  .crumbs{flex:1;min-width:0}.crumbs small{display:none}
+  .topbar .lang-btn span{display:none}
+  .topbar-actions{gap:2px;margin-left:0}
+}
