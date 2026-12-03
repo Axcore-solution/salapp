@@ -24,15 +24,15 @@
 
 @foreach ($categories as $i => $c)
   <section class="card" data-animate style="--i:{{ $i + 2 }};margin-bottom:18px;{{ $c->active ? '' : 'opacity:.7' }}">
-    <div class="card-head">
-      <form method="POST" action="{{ route('categories.update', $c) }}" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;flex:1">
+    <div class="card-head cat-head">
+      <form method="POST" action="{{ route('categories.update', $c) }}" class="cat-form">
         @csrf @method('PUT')
-        <input class="input" style="height:36px;max-width:240px;font-weight:600" name="name" value="{{ $c->name }}" maxlength="80" aria-label="{{ __('Category name') }}">
-        <input class="input" style="height:36px;width:80px" type="number" min="0" max="9999" name="sort" value="{{ $c->sort }}" aria-label="{{ __('Order') }}" title="{{ __('Order') }}">
+        <input class="input cat-name" name="name" value="{{ $c->name }}" maxlength="80" aria-label="{{ __('Category name') }}">
+        <input class="input cat-sort" type="number" min="0" max="9999" name="sort" value="{{ $c->sort }}" aria-label="{{ __('Order') }}" title="{{ __('Order') }}">
         <label class="check"><input type="checkbox" name="active" value="1" @checked($c->active)> {{ __('Visible') }}</label>
         <button class="btn btn-ghost btn-sm" type="submit">{{ __('Save') }}</button>
       </form>
-      <div class="page-actions">
+      <div class="page-actions cat-actions">
         <a class="btn btn-secondary btn-sm" href="{{ route('services.create', ['category' => $c->id]) }}"><x-icon name="plus" :size="15" /> {{ __('Add service') }}</a>
         <form method="POST" action="{{ route('categories.destroy', $c) }}" data-confirm="{{ __('Its services stay on the menu without a category.') }}" data-confirm-title="{{ __('Delete this category?') }}" data-confirm-label="{{ __('Delete') }}">@csrf @method('DELETE')<button class="btn btn-ghost btn-sm btn-icon" type="submit" aria-label="{{ __('Delete category') }}"><x-icon name="trash" :size="16" /></button></form>
       </div>

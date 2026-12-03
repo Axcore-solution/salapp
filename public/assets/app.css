@@ -884,3 +884,23 @@ html[data-theme="dark"] .form-actions.sticky{box-shadow:0 -8px 20px -14px rgba(0
 .crumbs small,.crumbs strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .topbar-search{width:min(320px,26vw)}
 @media (max-width:767px){.setup-step.done{display:none}.setup-steps{margin-top:8px}}
+
+/* ---------- round 3: form rhythm, choice cards, category headers ---------- */
+form > .field + .field,.step-body > .field + .field{margin-top:14px}
+form > .btn-block{margin-top:18px}
+.choice .box small{display:block}
+.choice .price{display:block;font-variant-numeric:tabular-nums}
+.choice:active .box{transform:scale(.985)}
+.cat-head{flex-wrap:wrap}
+.cat-form{display:flex;gap:8px;align-items:center;flex-wrap:wrap;flex:1;min-width:0}
+.cat-form .cat-name{height:40px;max-width:260px;font-weight:600}
+.cat-form .cat-sort{height:40px;width:84px}
+@media (max-width:767px){
+  .choice-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .choice .box{padding:12px}
+  .choice .price{font-size:16px}
+  .cat-form{display:grid;grid-template-columns:84px 1fr auto;width:100%}
+  .cat-form .cat-name{grid-column:1/-1;max-width:none}
+  .cat-actions{width:100%;justify-content:space-between}
+  .cat-actions .btn:first-child{flex:1}
+}
