@@ -91,7 +91,7 @@ class Booking
 
             // Serialise client creation per salon: the next client number (max + 1) and the unique phone key collide when two first-time clients book at once.
             SalonSettings::withoutGlobalScopes()->where('organization_id', $org->id)->lockForUpdate()->first();
-            $client = Client::withoutGlobalScopes()->where('organization_id', $org->id)->where('phone_key', Client::phoneKey($data['phone']))->first()
+            $client = Client::withoutGlobalScopes()->where('organization_id', $org->id)->where('phone_key', Client::phoneKey($data['phone']))->lockForUpdate()->first() // locking read: sees clients committed by a concurrent booking
                 ?? Client::withoutGlobalScopes()->create(['organization_id' => $org->id, 'name' => $data['name'], 'phone' => $data['phone'], 'phone_key' => Client::phoneKey($data['phone']), 'email' => $data['email'] ?? null]);
             if (! empty($data['email']) && ! $client->email) {
                 $client->update(['email' => $data['email']]);

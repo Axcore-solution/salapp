@@ -16,7 +16,7 @@ class Client extends Model
     protected static function booted(): void
     {
         static::creating(function (Client $c) {
-            $c->client_no = $c->client_no ?: (int) DB::table('clients')->where('organization_id', $c->organization_id)->max('client_no') + 1;
+            $c->client_no = $c->client_no ?: (int) DB::table('clients')->where('organization_id', $c->organization_id)->lockForUpdate()->max('client_no') + 1;
         });
     }
 
