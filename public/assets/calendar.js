@@ -9,7 +9,7 @@
   var I = window.I18N || {};
   var ZOOMS = [40, 56, 72, 96, 128];
   var touchDev = !!(window.matchMedia && window.matchMedia('(pointer:coarse)').matches);
-  var HH = (function () { var v = 0; try { v = +localStorage.getItem('salapp-cal-hh'); } catch (e) {} return ZOOMS.indexOf(v) >= 0 ? v : (touchDev ? 72 : 56); })(); // pixels per hour (zoomable)
+  var HH = (function () { var v = 0; try { v = +localStorage.getItem('salapp-cal-hh'); } catch (e) {} return ZOOMS.indexOf(v) >= 0 ? v : (touchDev ? 96 : 56); })(); // pixels per hour (zoomable)
   function isDark() { return document.documentElement.getAttribute('data-theme') === 'dark'; }
   // per-staff colours are tuned for contrast on the dark surface (lift lightness, keep hue)
   function tune(hex) {

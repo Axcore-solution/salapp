@@ -674,3 +674,21 @@ html[data-theme="dark"] .hero-banner{border:1px solid rgba(255,255,255,.06)}
   .topbar .lang-btn span{display:none}
   .topbar-actions{gap:2px;margin-left:0}
 }
+
+/* ---------- Touch safety net: every control at least 44px ---------- */
+@media (pointer:coarse),(max-width:767px){
+  button:not(.cal-dn):not(.cal-more),a.btn,select,input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=range]):not([type=file]),textarea{min-height:44px}
+  .btn-icon,.btn.btn-icon{min-width:44px}
+  input,select,textarea{font-size:16px}
+  .tabs a{min-width:44px;justify-content:center}
+  .cell-user{min-height:44px}
+  .sidebar-logo a{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}
+  .sidebar-logo img.logo-full{height:36px}
+  .sb-toggle{width:44px;height:44px}
+  .made-by{min-height:44px}
+  .topbar .mobile-brand{display:grid;place-items:center;width:44px;height:44px}
+  .app-footer a{padding:14px 4px}
+  .cal-nav .date-jump input{min-height:0}
+  .list-item{min-height:56px}
+  .input-group .trail .btn{min-width:44px}
+}
