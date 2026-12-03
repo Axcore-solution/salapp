@@ -26,7 +26,9 @@
       </div>
       @if ($subscription)<span class="badge {{ $subscription->isActive() ? 'badge-success' : 'badge-warning' }}">{{ $statusName($subscription->status) }}</span>@endif
     </div>
-    @if (! is_null($trialDays))
+    @if ($subscription && $subscription->status === 'trialing' && $subscription->trial_ends_at && $subscription->trial_ends_at->isPast())
+      <p class="muted mt-4">{{ __('Your free trial ended on :date.', ['date' => \App\Support\Fmt::date($subscription->trial_ends_at)]) }}</p>
+    @elseif (! is_null($trialDays))
       <div class="mt-4">
         <div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:8px"><span><b>{{ \App\Support\Fmt::number($trialDays) }}</b> {{ trans_choice('{1} day left in your trial|[0,*] days left in your trial', $trialDays) }}</span><span class="muted">{{ __('Trial ends :date', ['date' => \App\Support\Fmt::date($subscription->trial_ends_at)]) }}</span></div>
         <div class="progress"><span style="width:{{ min(100, max(4, (14 - $trialDays) / 14 * 100)) }}%"></span></div>

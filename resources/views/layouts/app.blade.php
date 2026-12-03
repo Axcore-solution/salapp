@@ -31,7 +31,7 @@
   if ($errors->any()) $flash[] = ['type' => 'error', 'title' => __('Please check the form'), 'message' => $errors->first()];
   $planLabel = $subscription
       ? ($subscription->status === 'trialing' && $subscription->trial_ends_at
-          ? __('Trial: :n days left', ['n' => max(0, (int) ceil(now()->diffInDays($subscription->trial_ends_at, false)))])
+          ? ($subscription->trial_ends_at->isPast() ? __('Trial ended') : __('Trial: :n days left', ['n' => max(1, (int) ceil(now()->diffInDays($subscription->trial_ends_at, false)))]))
           : ($subscription->plan === 'yearly' ? __('Yearly plan') : ($subscription->plan === 'monthly' ? __('Monthly plan') : ucfirst($subscription->plan))))
       : __('No plan');
   $trialLeft = $isOwner && $subscription && $subscription->status === 'trialing' && $subscription->trial_ends_at && $subscription->trial_ends_at->isFuture()
