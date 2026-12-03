@@ -154,7 +154,7 @@
         @error('payment_choice')<span class="error">{{ $message }}</span>@enderror
       </div>
 
-      @if ($settings->refund_policy_text || $settings->refunds_enabled)
+      @if ($settings->refund_policy_text || $settings->refunds_enabled || $settings->deposit_percent > 0)
         <div class="policy"><b>{{ __('Cancellation policy') }}</b><br>
           {{ $settings->refund_policy_text ?: ($settings->refunds_enabled ? __('Free cancellation up to :h hours before your appointment.', ['h' => $settings->refund_window_hours]) : __('Deposits are not refundable.')) }}
           @if ($settings->refunds_enabled && $settings->late_cancel_fee_type === 'percent' && $settings->late_cancel_fee_value > 0)<br><span class="muted">{{ $settings->late_cancel_fee_basis === 'paid' ? __('Late cancellation fee: :pct% of the amount you paid.', ['pct' => $settings->late_cancel_fee_value]) : __('Late cancellation fee: :pct% of the appointment total, never more than you paid.', ['pct' => $settings->late_cancel_fee_value]) }}</span>@endif</div>
