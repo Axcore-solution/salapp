@@ -74,7 +74,7 @@ p{margin:0}a{color:inherit;text-decoration:none}img{display:block;max-width:100%
 .hdr.sc .hdr-in{height:64px}
 .hdr img.logo{height:42px;width:auto}
 .nav{display:none;gap:4px}
-.nav a{padding:9px 13px;border-radius:10px;font-size:14px;font-weight:500;color:rgba(255,255,255,.75);transition:color .2s,background .2s}
+.nav a{white-space:nowrap;padding:9px 13px;border-radius:10px;font-size:14px;font-weight:500;color:rgba(255,255,255,.75);transition:color .2s,background .2s}
 .nav a:hover{color:#fff;background:rgba(255,255,255,.07)}
 .hdr-cta{display:flex;gap:8px;align-items:center}
 .hdr-cta .btn{height:40px;padding:0 16px;font-size:14px}
@@ -276,7 +276,7 @@ footer a:hover{color:#fff}footer li{margin-bottom:8px;list-style:none}footer ul{
         <div class="book">{{ __('Pay 30% deposit and confirm') }}</div>
       </div>
       <div class="toast t1"><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><div><b>{{ __('New booking') }}</b><small>{{ __('Sofia, 11:00 with Maya') }}</small></div></div>
-      <div class="toast t2"><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/></svg></span><div><b>{{ __('Deposit received') }}</b><small>{{ __('$22.50 paid online') }}</small></div></div>
+      <div class="toast t2"><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/></svg></span><div><b>{{ __('Deposit received') }}</b><small>{{ __(':amount paid online', ['amount' => Currencies::format(22.5, $cur, $loc)]) }}</small></div></div>
       </div>
     </div>
   </div>
