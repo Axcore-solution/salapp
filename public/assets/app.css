@@ -927,3 +927,6 @@ form > .btn-block{margin-top:18px}
 @media (min-width:641px) and (max-width:1179px){.hrs-row{grid-template-columns:100px minmax(0,1fr) !important}.hrs-row .hrs-cell:last-child{grid-column:2}}
 .hrs-cell .input{min-width:120px}
 @media (pointer:coarse){.setup-step{min-height:44px}}
+html[data-theme="dark"] .swatch{box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+html[data-theme="dark"] .swatch:has(input:checked){box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--ink-900)}
+.auth-art h2 span{background:linear-gradient(90deg,#e9a58a,#f3c8b4);-webkit-background-clip:text;background-clip:text;color:transparent}
