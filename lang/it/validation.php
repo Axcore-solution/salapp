@@ -130,7 +130,7 @@ return [
         'slot_step' => 'intervallo degli orari',
         'lead_hours' => 'preavviso minimo (ore)',
         'max_days' => 'periodo di prenotazione (giorni)',
-        'deposit_percent' => 'percentuale dell'acconto',
+        'deposit_percent' => 'percentuale dell\'acconto',
         'late_cancel_fee_type' => 'tipo di penale per cancellazione tardiva',
         'late_cancel_fee_amount' => 'importo della penale per cancellazione tardiva',
         'late_cancel_fee_percent' => 'percentuale della penale per cancellazione tardiva',
