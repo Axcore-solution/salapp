@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Mail;
  */
 class TrialReminders extends Command
 {
-    protected $signature = 'salapp:trial-reminders';
+    protected $signature = 'salapp:trial-reminders {--org= : Only this organization id (used by tests)}';
 
     protected $description = 'Email owners whose free trial ends in 3 days or ends today';
 
@@ -23,7 +23,8 @@ class TrialReminders extends Command
     {
         $sent = 0;
         $subs = PlanSubscription::with('organization')->where('status', 'trialing')->whereNotNull('trial_ends_at')
-            ->where('trial_ends_at', '<=', now()->addDays(3))->where('trial_ends_at', '>', now()->subDays(3))->get();
+            ->where('trial_ends_at', '<=', now()->addDays(3))->where('trial_ends_at', '>', now()->subDays(3))
+            ->when($this->option('org'), fn ($q, $id) => $q->where('organization_id', (int) $id))->get();
 
         foreach ($subs as $sub) {
             $org = $sub->organization;
