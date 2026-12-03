@@ -218,7 +218,8 @@ class PublicSalonController extends Controller
                 'payment_mode' => $online ? 'online' : 'cash', 'online_kind' => $online ? $choice : null, 'locale' => app()->getLocale(),
             ], 'online');
         } catch (RuntimeException $e) {
-            return back()->withInput()->withErrors(['time' => $e->getMessage()]);
+            $msg = self::safeMessage($e);
+            return back()->withInput()->withErrors(['time' => $msg]);
         }
 
         if ($a->status === 'pending_payment') {
@@ -276,7 +277,8 @@ class PublicSalonController extends Controller
         try {
             $r = $cancellations->cancel($a, 'client');
         } catch (RuntimeException $e) {
-            return redirect()->route('appointments.public', $token)->with('error', $e->getMessage());
+            $msg = self::safeMessage($e);
+            return redirect()->route('appointments.public', $token)->with('error', $msg);
         }
         $msg = $cancellations->describe($r['outcome'], $a->organization->currency);
         if ($r['outcome']['cash_due_cents'] > 0) {

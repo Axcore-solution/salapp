@@ -116,7 +116,8 @@ class AppointmentController extends Controller
                 'email' => $data['email'] ?? null, 'notes' => $data['notes'] ?? null, 'payment_mode' => 'cash', 'locale' => Tenant::current()->locale,
             ], 'reception');
         } catch (RuntimeException $e) {
-            return back()->withInput()->withErrors(['time' => $e->getMessage()]);
+            $msg = self::safeMessage($e);
+            return back()->withInput()->withErrors(['time' => $msg]);
         }
         $booking->notifyConfirmed($a);
 
@@ -160,7 +161,8 @@ class AppointmentController extends Controller
                 $a->update(['staff_id' => $staff->id, 'starts_at' => $start, 'ends_at' => $end, 'reminded_at' => null]);
             });
         } catch (RuntimeException $e) {
-            return response()->json(['ok' => false, 'message' => $e->getMessage()], 409);
+            $msg = self::safeMessage($e);
+            return response()->json(['ok' => false, 'message' => $msg], 409);
         }
 
         return response()->json(['ok' => true, 'message' => __('Appointment moved to :time', ['time' => Fmt::time($a->fresh()->localStart())])]);
@@ -213,7 +215,8 @@ class AppointmentController extends Controller
         try {
             $r = $cancellations->cancel($a, 'salon', $mode, isset($data['custom_amount']) ? (int) round($data['custom_amount'] * 100) : null, $request->user());
         } catch (RuntimeException $e) {
-            return back()->with('error', $e->getMessage());
+            $msg = self::safeMessage($e);
+            return back()->with('error', $msg);
         }
         $detail = $cancellations->describe($r['outcome']);
         if ($r['outcome']['cash_due_cents'] > 0) {
@@ -232,7 +235,8 @@ class AppointmentController extends Controller
         try {
             $r = $cancellations->cancel($a, 'salon', 'policy', null, $request->user(), true);
         } catch (RuntimeException $e) {
-            return back()->with('error', $e->getMessage());
+            $msg = self::safeMessage($e);
+            return back()->with('error', $msg);
         }
 
         return redirect()->route('appointments.show', $a)->with('status', __('Marked as no-show'))->with('status_detail', $cancellations->describe($r['outcome']));
