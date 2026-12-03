@@ -697,3 +697,4 @@ html[data-theme="dark"] .svc input:checked ~ .tick{background:var(--accent-fill)
 html[data-theme="dark"] .slot input:checked + span{border-color:var(--indigo-500)}
 .btn-icon{flex:none}
 @media (pointer:coarse),(max-width:767px){.btn-icon,.cal-nav .date-jump{width:44px;min-width:44px;height:44px}.cal-nav .date-jump input{width:100%;height:100%}}
+@media (pointer:coarse),(max-width:767px){a.btn,button.btn{min-width:44px}}
