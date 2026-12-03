@@ -62,6 +62,8 @@ class Booking
             throw new RuntimeException(__('That time is no longer available. Please choose another slot.'));
         }
 
+        self::readCommitted();
+
         return DB::transaction(function () use ($org, $settings, $services, $data, $start, $end, $availability, $online, $choice, $mode, $kind, $source) {
             // Lock in a stable order (id) so concurrent bookings cannot deadlock.
             $candidates = $online ? $availability->eligibleStaff($services, $choice)
@@ -112,6 +114,18 @@ class Booking
 
             return $a;
         });
+    }
+
+    /**
+     * The availability re-check under the staff lock must see bookings that other requests committed while this one waited for the lock.
+     * With MySQL's default REPEATABLE READ the transaction's snapshot predates the lock, so two simultaneous bookings could both pass the check.
+     * Applies to the next transaction only.
+     */
+    public static function readCommitted(): void
+    {
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement('SET TRANSACTION ISOLATION LEVEL READ COMMITTED');
+        }
     }
 
     /** Active menu services by id, keeping the order the client chose (max 8). */

@@ -153,6 +153,7 @@ class AppointmentController extends Controller
         $end = $start->copy()->addMinutes($a->durationMinutes());
 
         try {
+            Booking::readCommitted();
             DB::transaction(function () use ($a, $staff, $start, $end, $org) {
                 Staff::withoutGlobalScopes()->whereKey($staff->id)->lockForUpdate()->first();
                 if ((new Availability($org))->conflicts($staff->id, $start, $end, $a->id, false)) {
