@@ -1,0 +1,174 @@
+@php
+  $u = auth()->user();
+  $isOwner = $u->hasRole('owner');
+  $front = $u->hasAnyRole(['owner', 'reception']);
+  $nav = [[__('Salon'), array_values(array_filter([
+    ['dashboard', __('Dashboard'), 'dashboard', 'dashboard'],
+    ['calendar', __('Calendar'), 'calendar', 'calendar*'],
+    ['appointments.index', __('Appointments'), 'list', 'appointments.*'],
+    $front ? ['clients.index', __('Clients'), 'users', 'clients.*'] : null,
+    $front ? ['payments.index', __('Payments'), 'receipt', 'payments.index'] : null,
+  ]))]];
+  if ($isOwner) {
+    $nav[] = [__('Menu and team'), [
+      ['services.index', __('Services'), 'scissors', 'services.*'],
+      ['staff.index', __('Staff'), 'user-check', 'staff.*'],
+      ['team.index', __('Logins'), 'lock', 'team.*'],
+    ]];
+    $nav[] = [__('Finance'), [
+      ['accounting.index', __('Accounting'), 'wallet', 'accounting.index'],
+      ['accounting.report', __('Reports'), 'chart', 'accounting.report'],
+    ]];
+    $nav[] = [__('Account'), [
+      ['settings.edit', __('Salon settings'), 'building', 'settings.*'],
+      ['billing.index', __('Billing'), 'credit-card', 'billing.*'],
+    ]];
+  }
+  $flash = [];
+  if (session('status')) $flash[] = ['type' => 'success', 'title' => session('status'), 'message' => session('status_detail')];
+  if (session('notice')) $flash[] = ['type' => 'info', 'title' => session('notice'), 'message' => null];
+  if (session('error')) $flash[] = ['type' => 'error', 'title' => session('error'), 'message' => null];
+  if ($errors->any()) $flash[] = ['type' => 'error', 'title' => __('Please check the form'), 'message' => $errors->first()];
+  $planLabel = $subscription
+      ? ($subscription->status === 'trialing' && $subscription->trial_ends_at
+          ? __('Trial: :n days left', ['n' => max(0, (int) ceil(now()->diffInDays($subscription->trial_ends_at, false)))])
+          : ($subscription->plan === 'yearly' ? __('Yearly plan') : ($subscription->plan === 'monthly' ? __('Monthly plan') : ucfirst($subscription->plan))))
+      : __('No plan');
+  $roleKey = $u->getRoleNames()->first() ?? 'staff';
+  $roleLabel = ['owner' => __('Owner'), 'reception' => __('Front desk'), 'staff' => __('Staff')][$roleKey] ?? ucfirst($roleKey);
+  $htmlLang = \Axcore\CoreSaas\Support\Locales::htmlLang();
+  $searchRoute = $front ? route('clients.index') : route('appointments.index');
+@endphp
+<!DOCTYPE html>
+<html lang="{{ $htmlLang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<meta name="theme-color" content="#2a041c">
+<title>@yield('title', __('Dashboard')) · Salapp</title>
+<link rel="icon" href="/assets/brand/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Salapp">
+<link rel="preload" href="/assets/fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/app.css?v={{ $assetVersion }}">
+<style>:root{--brand:#42052d}</style>
+@stack('head')
+</head>
+<body>
+<a class="sr-only" href="#content">{{ __('Skip to content') }}</a>
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="{{ __('Main navigation') }}">
+    <div class="sidebar-logo">
+      <a href="{{ route('dashboard') }}" aria-label="{{ __('Salapp home') }}"><img src="/assets/brand/salapp-logo-white.png" alt="Salapp" width="126" height="42"></a>
+      <button class="btn btn-ghost btn-icon btn-sm menu-close" type="button" data-drawer-toggle aria-label="{{ __('Close menu') }}" style="color:#fff;display:none"><x-icon name="x" /></button>
+    </div>
+
+    @foreach ($nav as [$group, $items])
+      <div class="nav-group">
+        <div class="nav-label">{{ $group }}</div>
+        @foreach ($items as [$route, $label, $icon, $pattern])
+          <a href="{{ route($route) }}" class="nav-link {{ request()->routeIs($pattern) ? 'active' : '' }}" @if (request()->routeIs($pattern)) aria-current="page" @endif>
+            <x-icon :name="$icon" :size="19" />
+            <span>{{ $label }}</span>
+            @if ($route === 'appointments.index' && $overdueCount > 0)
+              <span class="nav-count" title="{{ __('Clients checked in') }}">{{ $overdueCount }}</span>
+            @endif
+          </a>
+        @endforeach
+      </div>
+    @endforeach
+
+    <div class="sidebar-foot">
+      <a href="{{ $isOwner ? route('settings.edit') : route('dashboard') }}" class="gym-card">
+        @if ($org?->logoUrl())
+          <span class="gym-logo"><img src="{{ $org->logoUrl() }}" alt=""></span>
+        @else
+          <span class="gym-logo initials">{{ $org?->initials() }}</span>
+        @endif
+        <span style="min-width:0">
+          <b>{{ $org?->name }}</b>
+          <small>{{ $planLabel }}</small>
+        </span>
+      </a>
+      <a class="made-by" href="https://axcore.org" target="_blank" rel="noopener">
+        <img src="/assets/brand/axcore-mark-white.png" alt="" width="18" height="18"> {{ __('Built by Axcore') }}
+      </a>
+    </div>
+  </aside>
+  <div class="drawer-backdrop" aria-hidden="true"></div>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="btn btn-ghost btn-icon menu-btn" type="button" data-drawer-toggle aria-label="{{ __('Open menu') }}" aria-controls="sidebar"><x-icon name="menu" :size="22" /></button>
+      <a class="mobile-brand" href="{{ route('dashboard') }}" aria-label="{{ __('Salapp home') }}"><img src="/assets/brand/icon-192.png" alt="" style="border-radius:9px"></a>
+      <div class="crumbs">
+        <small>{{ $org?->name }}</small>
+        <strong>@yield('title', __('Dashboard'))</strong>
+      </div>
+
+      <form class="topbar-search" action="{{ $searchRoute }}" method="GET" role="search">
+        <x-icon name="search" :size="17" />
+        <input type="search" name="q" placeholder="{{ $front ? __('Search clients by name or phone') : __('Search appointments') }}" value="{{ request()->routeIs('clients.index', 'appointments.index') ? request('q') : '' }}" aria-label="{{ __('Search') }}">
+        <kbd>/</kbd>
+      </form>
+
+      <div class="topbar-actions">
+        <a href="{{ route('appointments.create') }}" class="btn btn-primary enroll-btn"><x-icon name="plus" :size="17" /> {{ __('New booking') }}</a>
+        <x-lang-switch mode="portal" />
+        <div class="dropdown">
+          <button type="button" class="avatar-btn" data-dropdown-toggle aria-label="{{ __('Account menu') }}">
+            <x-avatar :name="$u->name" />
+            <span class="avatar-meta"><b>{{ \Illuminate\Support\Str::limit($u->name, 22) }}</b><small>{{ $roleLabel }}</small></span>
+            <x-icon name="chevron-down" :size="16" class="faint" />
+          </button>
+          <div class="menu" role="menu">
+            <div class="hd">{{ $u->email }}</div>
+            @if ($isOwner)
+              <a href="{{ route('settings.edit') }}" role="menuitem"><x-icon name="building" :size="17" /> {{ __('Salon settings') }}</a>
+              <a href="{{ route('billing.index') }}" role="menuitem"><x-icon name="credit-card" :size="17" /> {{ __('Billing') }}</a>
+            @endif
+            <a href="{{ route('salon.public', $org->slug) }}" target="_blank" rel="noopener" role="menuitem"><x-icon name="external" :size="17" /> {{ __('Public booking page') }}</a>
+            <div class="sep"></div>
+            <form method="POST" action="{{ route('logout') }}">
+              @csrf
+              <button type="submit" role="menuitem"><x-icon name="log-out" :size="17" /> {{ __('Log out') }}</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="content" id="content">
+      @yield('content')
+    </main>
+
+    <footer class="app-footer">
+      <span>© {{ date('Y') }} {{ $org?->name }}</span>
+      <span>{{ __('Powered by') }} <a href="https://axcore.org" target="_blank" rel="noopener">Axcore Solutions · axcore.org</a></span>
+    </footer>
+  </div>
+</div>
+
+<nav class="bottom-nav" aria-label="{{ __('Quick navigation') }}">
+  <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}"><x-icon name="dashboard" :size="21" />{{ __('Home') }}</a>
+  <a href="{{ route('calendar') }}" class="{{ request()->routeIs('calendar*') ? 'active' : '' }}"><x-icon name="calendar" :size="21" />{{ __('Calendar') }}</a>
+  <a href="{{ route('appointments.create') }}" aria-label="{{ __('New booking') }}"><span class="fab"><x-icon name="plus" :size="24" :stroke="2.4" /></span></a>
+  <a href="{{ route('appointments.index') }}" class="{{ request()->routeIs('appointments.*') ? 'active' : '' }}">
+    <x-icon name="list" :size="21" />{{ __('Bookings') }}
+    @if ($overdueCount > 0)<span class="badge-dot"></span>@endif
+  </a>
+  <button type="button" data-drawer-toggle><x-icon name="menu" :size="21" />{{ __('More') }}</button>
+</nav>
+
+<div class="toasts" aria-live="polite"></div>
+<script type="application/json" id="flash-data">@json($flash)</script>
+@include('partials.i18n')
+<script src="/assets/app.js?v={{ $assetVersion }}" defer></script>
+@stack('scripts')
+</body>
+</html>
