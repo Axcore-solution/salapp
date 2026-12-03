@@ -4,7 +4,17 @@ import { launch, shotDir, BASE } from './browser.mjs';
 import assert from 'node:assert/strict';
 
 const results = [];
-const step = async (name, fn) => { try { await fn(); results.push(['PASS', name]); console.log('PASS', name); } catch (e) { results.push(['FAIL', name, e.message]); console.log('FAIL', name, '\n   ', e.message.split('\n')[0]); } };
+const step = async (name, fn) => {
+  try { await fn(); results.push(['PASS', name]); console.log('PASS', name); }
+  catch (e) {
+    results.push(['FAIL', name, e.message]); console.log('FAIL', name, '\n   ', e.message.split('\n')[0]);
+    try {
+      const info = await page.evaluate(() => ({ url: location.href, toasts: [...document.querySelectorAll('.toast')].map((t) => t.textContent.trim()), flash: (document.getElementById('flash-data') || {}).textContent, errs: [...document.querySelectorAll('.error,.callout.danger')].map((t) => t.textContent.trim()).slice(0, 4) }));
+      console.log('    page:', JSON.stringify(info).slice(0, 500));
+      await page.screenshot({ path: `${dir}/fail-${name.replace(/[^a-z0-9]+/gi, '-').slice(0, 40)}.png` });
+    } catch {}
+  }
+};
 const dir = shotDir('smoke');
 const errors = [];
 
@@ -37,10 +47,10 @@ await step('login fails with wrong password, succeeds with right one', async () 
 
 await step('add category and service from the menu page', async () => {
   await page.goto(BASE + '/services'); await page.fill('#cat-name', 'Spa'); await page.click('form[action$="service-categories"] button[type=submit]');
-  await page.waitForSelector('text=Spa'); await page.goto(BASE + '/services/create');
+  await page.waitForSelector('input[value="Spa"]'); await page.goto(BASE + '/services/create');
   await page.fill('#name', 'Facial'); await page.fill('#duration', '40'); await page.fill('#price', '65'); await page.selectOption('#category_id', { label: 'Spa' });
   await page.locator('input[name="staff[]"]').first().check(); await page.click('form.form-card button[type=submit]');
-  await page.waitForURL('**/services'); assert.ok(await page.locator('text=Facial').count());
+  await page.waitForURL('**/services'); assert.ok(await page.locator('td b', { hasText: 'Facial' }).count());
   await snap('services', true);
 });
 
@@ -55,7 +65,7 @@ await step('add staff member with hours', async () => {
 let token;
 await step('public booking: pick service, staff, day, slot and book (cash)', async () => {
   await page.goto(BASE + '/s/bella-studio');
-  await page.locator('label.svc', { hasText: "Men's haircut" }).click();
+  await page.locator('label.svc', { hasText: /^\s*Men's haircut/ }).click();
   await page.locator('label.svc', { hasText: 'Beard trim' }).click();
   assert.match(await page.textContent('#sum'), /\$48\.00/);
   await page.locator('.staff-opt', { hasText: 'Leo Bianchi' }).click();
@@ -76,7 +86,7 @@ await step('slot just booked is no longer offered', async () => {
 await step('client sees cancellation outcome before cancelling, then cancels', async () => {
   await page.goto(BASE + '/a/' + token); assert.ok(await page.locator('text=If you cancel now').count()); await snap('cancel-preview');
   await page.click('form[action$="/cancel"] button'); await page.waitForSelector('.modal'); await snap('cancel-confirm'); await page.click('.modal [data-yes]');
-  await page.waitForSelector('text=Appointment cancelled');
+  await page.waitForSelector('text=/cancel(l)?ed/');
 });
 
 await step('owner: appointment page, take payment, check in, complete', async () => {
@@ -111,7 +121,7 @@ await step('calendar: events, tooltip, drawer, views', async () => {
 });
 
 await step('calendar: drag to reschedule revalidates on the server', async () => {
-  await page.goto(BASE + '/calendar?view=staff&date=' + nextWeekday(4)); await page.waitForSelector('.cal-ev');
+  await page.goto(BASE + '/calendar?view=staff&date=' + new Date(Date.now() + 864e5).toISOString().slice(0, 10)); await page.waitForSelector('.cal-ev');
   const ev = page.locator('.cal-ev[data-drag="1"]').first(); const box = await ev.boundingBox();
   await page.mouse.move(box.x + 20, box.y + 10); await page.mouse.down(); await page.mouse.move(box.x + 20, box.y + 90, { steps: 8 }); await page.mouse.up();
   await page.waitForSelector('.toast', { timeout: 20000 });

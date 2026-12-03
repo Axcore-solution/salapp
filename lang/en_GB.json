@@ -825,6 +825,7 @@
     "Your subscription has ended.": "Your subscription has ended.",
     "Your team: hours, days off, the services they perform and an optional login.": "Your team: hours, days off, the services they perform and an optional login.",
     "Your time is held for a few minutes while the payment completes. If you already paid, this page updates in a moment.": "Your time is held for a few minutes while the payment completes. If you already paid, this page updates in a moment.",
+    "your-address": "your-address",
     "{0} No appointments today|{1} 1 appointment today|[2,*] :count appointments today": "{0} No appointments today|{1} 1 appointment today|[2,*] :count appointments today",
     "{1} 1 booking|[2,*] :count bookings": "{1} 1 booking|[2,*] :count bookings",
     "{1} 1 client|[0,*] :count clients": "{1} 1 client|[0,*] :count clients",

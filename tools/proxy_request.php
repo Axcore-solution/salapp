@@ -20,9 +20,36 @@ $method = strtoupper($in['method'] ?? 'GET');
 $ct = $in['content_type'] ?? ($in['headers']['content-type'] ?? '');
 $raw = isset($in['body']) ? base64_decode($in['body']) : '';
 $params = [];
+$files = [];
 $content = null;
 if ($raw !== '' && stripos($ct, 'application/x-www-form-urlencoded') !== false) {
     parse_str($raw, $params);
+} elseif ($raw !== '' && preg_match('/multipart\/form-data;\s*boundary=(.+)$/i', $ct, $bm)) {
+    // Minimal multipart parser: text fields (bracket names work) and file uploads.
+    $query = [];
+    foreach (explode('--'.trim($bm[1], '"'), $raw) as $part) {
+        $part = ltrim($part, "\r\n");
+        if ($part === '' || str_starts_with($part, '--')) {
+            continue;
+        }
+        [$head, $value] = array_pad(explode("\r\n\r\n", $part, 2), 2, '');
+        $value = preg_replace('/\r\n$/', '', $value);
+        if (! preg_match('/name="([^"]*)"/', $head, $nm)) {
+            continue;
+        }
+        if (preg_match('/filename="([^"]*)"/', $head, $fm)) {
+            if ($fm[1] !== '' && $value !== '') {
+                $tmp = tempnam(sys_get_temp_dir(), 'up');
+                file_put_contents($tmp, $value);
+                $mime = preg_match('/Content-Type:\s*([^\r\n]+)/i', $head, $mm) ? trim($mm[1]) : 'application/octet-stream';
+                $files[$nm[1]] = new \Illuminate\Http\UploadedFile($tmp, $fm[1], $mime, null, true);
+            }
+        } else {
+            $query[] = urlencode($nm[1]).'='.urlencode($value);
+        }
+    }
+    parse_str(implode('&', $query), $params);
+    $ct = '';
 } elseif ($raw !== '') {
     $content = $raw;
 }
@@ -38,7 +65,7 @@ foreach (($in['headers'] ?? []) as $k => $v) {
     }
 }
 
-$request = Request::create($in['uri'] ?? 'http://salapp.local/', $method, $params, $in['cookies'] ?? [], [], $server, $content);
+$request = Request::create($in['uri'] ?? 'http://salapp.local/', $method, $params, $in["cookies"] ?? [], $files, $server, $content);
 $kernel = $app->make(Kernel::class);
 $response = $kernel->handle($request);
 

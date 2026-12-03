@@ -44,7 +44,7 @@ export async function launch({ width = 1360, height = 900, mobile = false } = {}
       const cookies = {};
       for (const part of (headers.cookie || '').split(/;\s*/)) { const i = part.indexOf('='); if (i > 0) { try { cookies[part.slice(0, i)] = decodeURIComponent(part.slice(i + 1)); } catch { cookies[part.slice(0, i)] = part.slice(i + 1); } } }
       const body = req.postDataBuffer();
-      const res = proxy({ method: req.method(), uri: req.url(), headers: { accept: headers.accept, 'content-type': headers['content-type'], 'x-requested-with': headers['x-requested-with'], 'x-csrf-token': headers['x-csrf-token'], 'x-xsrf-token': headers['x-xsrf-token'], 'accept-language': headers['accept-language'] }, cookies, content_type: headers['content-type'], body: body ? body.toString('base64') : '' });
+      const res = proxy({ method: req.method(), uri: req.url(), headers: { accept: headers.accept, 'content-type': headers['content-type'], 'x-requested-with': headers['x-requested-with'], 'x-csrf-token': headers['x-csrf-token'], 'x-xsrf-token': headers['x-xsrf-token'], 'accept-language': headers['accept-language'], referer: headers.referer, origin: headers.origin }, cookies, content_type: headers['content-type'], body: body ? body.toString('base64') : '' });
       log.push(`${req.method()} ${url.pathname}${url.search} -> ${res.status}`);
       const h = {};
       for (const [k, v] of Object.entries(res.headers)) { if (!/^(transfer-encoding|content-length|connection)$/i.test(k)) h[k] = Array.isArray(v) ? v.join(', ') : v; }
