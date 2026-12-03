@@ -926,3 +926,4 @@ form > .btn-block{margin-top:18px}
 }
 @media (min-width:641px) and (max-width:1179px){.hrs-row{grid-template-columns:100px minmax(0,1fr) !important}.hrs-row .hrs-cell:last-child{grid-column:2}}
 .hrs-cell .input{min-width:120px}
+@media (pointer:coarse){.setup-step{min-height:44px}}

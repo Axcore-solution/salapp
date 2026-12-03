@@ -32,7 +32,7 @@
   }
   .sal-grid{display:grid;gap:22px;grid-template-columns:minmax(0,1fr);grid-template-areas:"svc" "panel" "team";align-items:start}
   .sal-svc{grid-area:svc;min-width:0}.sal-panel{grid-area:panel;min-width:0}.sal-team{grid-area:team;min-width:0}
-  @media(min-width:960px){.sal-grid{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);grid-template-areas:"svc panel" "team panel"}.sal-panel{position:sticky;top:16px;grid-row:1 / span 2}}
+  @media(min-width:960px){.sal-grid{grid-template-rows:auto 1fr;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);grid-template-areas:"svc panel" "team panel"}.sal-panel{position:sticky;top:16px;grid-row:1 / span 2}}
   .sec-h{display:flex;align-items:center;gap:10px;font-size:19px;margin-bottom:4px}
   .num{font-style:normal;flex:none;width:26px;height:26px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font:600 12.5px var(--font-display)}
   .svc-cat{margin-bottom:18px}

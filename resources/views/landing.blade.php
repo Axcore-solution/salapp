@@ -195,7 +195,7 @@ h2{font-size:clamp(26px,4.4vw,40px)}
 .pc{background:#fff;border:1px solid var(--line);border-radius:24px;padding:30px;position:relative}
 .pc.best{border:2px solid var(--teal);box-shadow:0 24px 50px -28px rgba(122,31,86,.7)}
 .pc .rib{position:absolute;top:-13px;right:22px;background:var(--teal);color:#fff;font-size:12px;font-weight:700;padding:4px 12px;border-radius:99px}
-.pc h3{font-size:18px}.amt{font:700 44px/1.1 'Poppins';letter-spacing:-.03em;margin:12px 0 4px}.amt small{font:500 15px 'Inter';color:var(--ink-5);letter-spacing:0}
+.pc h3{font-size:18px}.amt{font:700 44px/1.1 'Poppins';letter-spacing:-.03em;margin:12px 0 4px}.amt small{margin-left:6px;font:500 15px 'Inter';color:var(--ink-5);letter-spacing:0}
 .pc>p{color:var(--ink-5);font-size:14px}.pc ul{list-style:none;margin:20px 0 24px;padding:0;display:grid;gap:10px;font-size:14.5px}
 .pc li{padding-left:26px;position:relative}.pc li:before{content:"\2713";position:absolute;left:0;color:var(--teal);font-weight:700}
 .pnote{max-width:820px;margin:26px auto 0;text-align:center;color:var(--ink-5);font-size:14.5px}
