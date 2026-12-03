@@ -904,3 +904,25 @@ form > .btn-block{margin-top:18px}
   .cat-actions{width:100%;justify-content:space-between}
   .cat-actions .btn:first-child{flex:1}
 }
+
+/* ---------- round 4: tables on tablets become a 2-column card grid ---------- */
+.table-wrap{position:relative}
+.filter-form .select{width:auto}
+@media (min-width:761px) and (max-width:1023px){
+  .table.responsive thead{display:none}
+  .table.responsive,.table.responsive tbody{display:block;width:100%}
+  .table.responsive tbody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:14px}
+  .table.responsive tr{display:flex;flex-direction:column;padding:14px 16px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+  .table.responsive td{border:0;padding:4px 0 !important;display:flex;justify-content:space-between;gap:12px;text-align:right}
+  .table.responsive td::before{content:attr(data-label);font-size:12px;font-weight:600;color:var(--ink-400);text-align:left}
+  .table.responsive td.primary{display:block;text-align:left;padding-bottom:8px !important}
+  .table.responsive td.primary::before{display:none}
+  .table.responsive td:empty{display:none}
+  .table.responsive td:last-child{margin-top:auto}
+  .table.responsive .row-actions{justify-content:stretch;padding-top:8px;width:100%}
+  .table.responsive .row-actions > .btn{flex:1}
+  .table.responsive tbody tr:last-child td{border-bottom:0}
+  .table.responsive tbody tr:hover{background:var(--hover)}
+}
+@media (min-width:641px) and (max-width:1179px){.hrs-row{grid-template-columns:100px minmax(0,1fr) !important}.hrs-row .hrs-cell:last-child{grid-column:2}}
+.hrs-cell .input{min-width:120px}
