@@ -20,9 +20,15 @@ class Client extends Model
         });
     }
 
+    /**
+     * Digits only, with the international dialling prefix "00" dropped so that
+     * "0039 333 1234567" and "+39 333 1234567" are the same client.
+     */
     public static function phoneKey(string $phone): string
     {
-        return preg_replace('/\D+/', '', $phone) ?? '';
+        $digits = preg_replace('/\D+/', '', $phone) ?? '';
+
+        return str_starts_with($digits, '00') ? ltrim(substr($digits, 2), '0') : $digits;
     }
 
     public function appointments(): HasMany
