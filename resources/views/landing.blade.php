@@ -273,7 +273,7 @@ html[data-theme="dark"]{--fill:#8f2a66;--fill-l:#a63d78}
 .stage .phone{margin-left:auto;margin-right:0;width:min(300px,100%);position:relative;z-index:2}
 .cmini{position:absolute;left:0;top:64px;width:min(290px,56%);background:#fff;color:var(--ink);border-radius:20px;padding:12px;box-shadow:0 30px 60px -28px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.1);z-index:1;--ink:#1c0a16;--ink-5:#6b5a65;--line:#eee4ea;--bg:#faf6f8}
 .cm-h{display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:8px}.cm-h b{font:600 13px 'Poppins'}.cm-h span{color:var(--ink-5);font-weight:600}
-.cm-cols,.cm-body{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.cm-cols,.cm-body{display:grid;grid-template-columns:repeat(2,1fr);gap:4px}
 .cm-cols span{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:0 2px 6px}
 .cm-cols i,.fc-h i{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none;display:inline-block}
 .cm-col{position:relative;height:160px;background:repeating-linear-gradient(180deg,transparent 0 39px,var(--line) 39px 40px),var(--bg);border-radius:10px;overflow:hidden}
@@ -350,7 +350,7 @@ html[data-theme="dark"] .pol-ex .k{color:#e8a58b}html[data-theme="dark"] .pol-ex
 .em-b{display:flex;gap:6px;flex-wrap:wrap}.em-b span{font-size:11px;font-weight:700;padding:7px 12px;border-radius:9px}.em-b .b1{background:var(--fill);color:#fff}.em-b .b2{border:1px solid var(--line);color:var(--ink-5)}
 /* accounting mock */
 .kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.kp>div{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:9px 10px;min-width:0}.kp b{font:600 15px 'Poppins';overflow-wrap:anywhere}
+.kp>div{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:9px 10px;min-width:0}.kp b{font:600 15px 'Poppins';white-space:nowrap}@media (max-width:480px){.kp b{font-size:12.5px}.kp{gap:6px}.kp>div{padding:8px}}
 .bars{display:flex;align-items:flex-end;gap:10px;height:110px;margin:14px 0 8px;padding:0 4px;border-bottom:1px solid var(--line)}
 .bars>div{flex:1;height:100%;display:flex;align-items:flex-end;gap:3px}.bars i{flex:1;border-radius:4px 4px 0 0;display:block}
 .bars .in,.lg .in{background:var(--fill)}.bars .out,.lg .out{background:#e0987a}
@@ -462,11 +462,10 @@ html[data-theme="dark"] .dv-d .frame{background:#150a12}
     <div class="stage" aria-hidden="true">
       <div class="cmini">
         <div class="cm-h"><b>{{ __('Team calendar') }}</b><span>{{ __('Tue') }} 15</span></div>
-        <div class="cm-cols"><span><i style="--c:#b05e45"></i>Maya</span><span><i style="--c:#2f6f8f"></i>Leo</span><span><i style="--c:#2f8f5b"></i>Nina</span></div>
+        <div class="cm-cols"><span><i style="--c:#b05e45"></i>Maya</span><span><i style="--c:#2f6f8f"></i>Leo</span></div>
         <div class="cm-body">
           <div class="cm-col"><div class="ev" style="--c:#b05e45;top:0;height:60px"><b>9:00</b> Sofia</div><div class="ev" style="--c:#b05e45;top:80px;height:40px"><b>11:00</b> Aisha</div></div>
           <div class="cm-col"><div class="ev" style="--c:#2f6f8f;top:20px;height:20px"><b>9:30</b> Noah</div><div class="ev" style="--c:#2f6f8f;top:60px;height:40px"><b>10:30</b> Lucas</div></div>
-          <div class="cm-col"><div class="ev" style="--c:#2f8f5b;top:40px;height:40px"><b>10:00</b> Emma</div><div class="ev" style="--c:#2f8f5b;top:110px;height:50px"><b>11:45</b> Mia</div></div>
         </div>
       </div>
       <div class="phone"><div class="scr">
@@ -488,7 +487,7 @@ html[data-theme="dark"] .dv-d .frame{background:#150a12}
   <div class="wrap bstrip">
     @foreach ([
       ['shield', __('No more no-shows'), __('Deposits taken online hold the slot, so empty chairs become rare.')],
-      ['link', __('One link for bookings'), __('Share it in your Instagram bio, on Google or at the door. Clients book at midnight.')],
+      ['globe', __('One link for bookings'), __('Share it in your Instagram bio, on Google or at the door. Clients book at midnight.')],
       ['refresh', __('Your rules for cancellations'), __('Set the window and the late fee once. Refunds follow your policy by themselves.')],
       ['user-check', __('Every stylist sees their own diary'), __('Own login, own calendar, and nothing from the rest of the salon.')],
     ] as [$ic, $t, $d])
@@ -514,7 +513,7 @@ html[data-theme="dark"] .dv-d .frame{background:#150a12}
     <div class="vgrid">
 
       <article class="vc rv g-book">
-        <div class="vh"><span class="fi">{!! \App\Support\Icons::svg('link', 22) !!}</span><h3>{{ __('Your own booking page') }}</h3></div>
+        <div class="vh"><span class="fi">{!! \App\Support\Icons::svg('globe', 22) !!}</span><h3>{{ __('Your own booking page') }}</h3></div>
         <p>{{ __('Clients pick services, a stylist and a time on your page. Several services in one visit, no double bookings.') }}</p>
         <div class="viz" aria-hidden="true">
           <div class="sv on"><span class="cb"></span><span class="sn">{{ __("Women's haircut") }}<small>1 h</small></span><b>{{ $m(55) }}</b></div>
