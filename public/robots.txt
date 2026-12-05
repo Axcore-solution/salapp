@@ -9,3 +9,10 @@ Disallow: /settings
 Disallow: /billing
 Disallow: /accounting
 Disallow: /export
+Disallow: /team
+Disallow: /clients
+Disallow: /payments
+Disallow: /services
+Disallow: /staff
+
+Sitemap: https://salapp.axcore.org/sitemap.xml

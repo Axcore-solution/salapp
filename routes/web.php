@@ -21,6 +21,18 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => view('landing'))->name('home');
 
+// Sitemap for the public marketing pages and the demo salon (portal and customer salons are not listed).
+Route::get('/sitemap.xml', function () {
+    $urls = ['/' => '1.0', '/signup' => '0.8', '/s/salapp-demo-salon' => '0.5'];
+    $xml = '<?xml version="1.0" encoding="UTF-8"?>'.PHP_EOL.'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'.PHP_EOL;
+    foreach ($urls as $path => $prio) {
+        $xml .= '  <url><loc>https://salapp.axcore.org'.$path.'</loc><priority>'.$prio.'</priority></url>'.PHP_EOL;
+    }
+
+    return response($xml.'</urlset>'.PHP_EOL, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
+})->name('sitemap');
+
+
 // Portal language switch: remembered in a cookie and saved on the signed-in salon (so staff emails and exports follow it).
 Route::get('/ui-language/{code}', function (string $code) {
     abort_unless(\Axcore\CoreSaas\Support\Locales::valid($code), 404);
