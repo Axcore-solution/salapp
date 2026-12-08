@@ -66,6 +66,9 @@ Route::middleware('guest')->group(function () {
 });
 Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
+// Help & support: outside the subscription check, so an ended trial can still reach us.
+Route::middleware(['auth', 'tenant', 'share.tenant'])->group(fn () => \Axcore\CoreSaas\Support\SupportRoutes::register());
+
 Route::middleware(['auth', 'tenant', 'share.tenant', \App\Http\Middleware\EnsureSalonSubscription::class])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'show'])->name('dashboard');
 
