@@ -792,5 +792,6 @@ html[data-theme="dark"] .dv-d .frame{background:#150a12}
   var g = document.querySelector('[data-goto]'); if (g) { setTimeout(function () { g.scrollIntoView(); }, 50); }
 })();
 </script>
+<script src="https://axcore.org/wp-content/plugins/axcore-sales-bot/assets/axb-widget.js" data-axb-rest="https://axcore.org/wp-json/axcore-bot/v1/" data-axb-product="salapp" defer></script>
 </body>
 </html>
